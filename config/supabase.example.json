@@ -1,0 +1,5 @@
+{
+  "SUPABASE_URL": "https://xtjjkzgocegdecoxxoan.supabase.co",
+  "SUPABASE_PUBLISHABLE_KEY": "REPLACE_WITH_PROJECT_PUBLISHABLE_KEY",
+  "AUTH_REDIRECT_URL": "io.mope.cooking://auth-callback/"
+}

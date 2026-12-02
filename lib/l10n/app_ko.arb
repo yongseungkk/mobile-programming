@@ -1,0 +1,686 @@
+{
+  "@@locale": "ko",
+  "appTitle": "Cooking · 오늘의 부엌",
+  "settingsLanguage": "언어",
+  "validateEmailRequired": "이메일을 입력해 주세요.",
+  "validateEmailInvalid": "올바른 이메일 주소를 입력해 주세요.",
+  "validatePasswordRequired": "비밀번호를 입력해 주세요.",
+  "validatePasswordShort": "비밀번호는 8자 이상 입력해 주세요.",
+  "validateRequired": "{label}을 입력해 주세요.",
+  "@validateRequired": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "validateTooLong": "{label}은 {max}자 이내로 입력해 주세요.",
+  "@validateTooLong": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldTitle": "제목",
+  "fieldBody": "내용",
+  "surveyGoals": "식이 목표",
+  "bootOpening": "부엌을 열고 있어요…",
+  "bootOfflineTitle": "지금은 연결할 수 없어요",
+  "commonTryLater": "잠시 후 다시 시도해 주세요.",
+  "commonRetry": "다시 시도",
+  "navIngredients": "식재료",
+  "navRecommend": "메뉴 추천",
+  "navCommunity": "커뮤니티",
+  "navMyPage": "마이페이지",
+  "authResent": "인증 메일을 다시 보냈어요. 스팸함도 확인해 주세요.",
+  "authTagline": "재료에서 한 끼로, 한 끼에서 이야기로.",
+  "authSignupTitle": "나만의 부엌을 열어요",
+  "authLoginTitle": "오늘의 한 끼를 시작해요",
+  "authSignupSubtitle": "함께 요리할 이름과 계정을 알려 주세요.",
+  "authLoginSubtitle": "로그인하고 이웃들의 요리 이야기를 만나 보세요.",
+  "fieldNickname": "닉네임",
+  "fieldEmail": "이메일",
+  "fieldPassword": "비밀번호",
+  "authPasswordHelper": "8자 이상 입력해 주세요.",
+  "authShowPassword": "비밀번호 보기",
+  "authHidePassword": "비밀번호 숨기기",
+  "authPasswordMismatch": "비밀번호가 일치하지 않아요.",
+  "fieldPasswordConfirm": "비밀번호 확인",
+  "authSignup": "회원가입",
+  "authLogin": "로그인",
+  "authSwitchToLogin": "이미 계정이 있나요? 로그인",
+  "authSwitchToSignup": "처음 오셨나요? 회원가입",
+  "authCheckEmailTitle": "인증 메일을 확인해 주세요",
+  "authCheckEmailBody": "{email}\n\n받은 메일의 인증 링크를 눌러 주세요.\n이메일 확인을 마친 뒤 로그인할 수 있어요.",
+  "@authCheckEmailBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authBackToLogin": "로그인으로 돌아가기",
+  "authSending": "메일을 보내고 있어요…",
+  "authResend": "인증 메일 다시 받기",
+  "authHeroBadge": "작은 재료, 즐거운 한 끼",
+  "authHeroTitle": "오늘의 부엌에\n이야기를 더해요.",
+  "authHeroBody": "냉장고 속 재료로 만든 소소한 요리도,\n처음 성공한 한 접시도 함께 나눠 보세요.",
+  "errInvalidCredentials": "이메일 또는 비밀번호를 확인해 주세요.",
+  "errEmailNotConfirmed": "받은 메일에서 이메일 인증을 완료해 주세요.",
+  "errUserExists": "이미 가입된 이메일이에요. 로그인해 주세요.",
+  "errWeakPassword": "비밀번호가 너무 약해요. 더 긴 비밀번호를 사용해 주세요.",
+  "errRateLimited": "요청이 많아요. 잠시 후 다시 시도해 주세요.",
+  "errOtpExpired": "인증 코드가 만료되었어요. 메일을 다시 받아 주세요.",
+  "errSignupDisabled": "현재 회원가입을 이용할 수 없어요. 잠시 후 다시 시도해 주세요.",
+  "errAuthFailed": "인증을 완료하지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
+  "errNoPermission": "접근 권한이 없어요. 다시 로그인해 주세요.",
+  "errPostNotFound": "게시글이 없거나 변경할 권한이 없어요.",
+  "errLength": "입력한 내용의 길이를 확인해 주세요.",
+  "errCommunityNotReady": "커뮤니티를 준비 중이에요. 잠시 후 다시 시도해 주세요.",
+  "errRequestFailed": "요청을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.",
+  "errTimeout": "응답이 늦어지고 있어요. 연결을 확인한 뒤 다시 시도해 주세요.",
+  "errConnection": "연결을 확인하고 다시 시도해 주세요.",
+  "errLoginRequired": "로그인 후 이용해 주세요.",
+  "errInvalidRange": "목록 범위가 올바르지 않아요.",
+  "errPostDeleteDenied": "게시글이 없거나 삭제할 권한이 없어요.",
+  "anonymousNeighbor": "요리하는 이웃",
+  "commonLogout": "로그아웃",
+  "communityMine": "내 이야기",
+  "communityGreeting": "{name}님, 반가워요",
+  "@communityGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityTitle": "우리의 부엌",
+  "communitySubtitle": "맛있었던 한 끼와 작은 요리 팁을 나눠 보세요.",
+  "communityPromptTitle": "오늘은 어떤 요리를 했나요?",
+  "communityPromptBody": "대단하지 않아도 좋아요. 당신의 이야기를 기다려요.",
+  "communityWrite": "이야기 쓰기",
+  "communityFeedTitle": "이웃들의 요리 이야기",
+  "commonReload": "다시 불러오기",
+  "communityEmptyTitle": "첫 이야기를 들려주세요",
+  "communityEmptyBody": "오늘 만든 요리로 이 부엌을 채워 주세요.",
+  "communityLoadMore": "이야기 더 보기",
+  "postDeleteTitle": "이야기를 삭제할까요?",
+  "postDeleteBody": "삭제한 이야기는 되돌릴 수 없어요.",
+  "commonCancel": "취소",
+  "postDeleteConfirm": "삭제하기",
+  "postDetailTitle": "요리 이야기",
+  "postMissing": "게시글이 없거나 삭제되었어요.",
+  "postDetailBadge": "이웃의 한 끼",
+  "postEdited": "수정됨",
+  "commonEdit": "수정",
+  "commonDeleting": "삭제 중…",
+  "commonDelete": "삭제",
+  "editorDiscardTitle": "작성을 그만둘까요?",
+  "editorDiscardBody": "아직 저장하지 않은 내용이 사라져요.",
+  "editorKeepWriting": "계속 작성",
+  "editorLeave": "나가기",
+  "commonBack": "뒤로",
+  "editorEditTitle": "이야기 수정",
+  "editorHeading": "당신의 부엌 이야기를 들려주세요.",
+  "editorSubheading": "맛있게 먹은 한 끼, 나누고 싶은 팁 모두 좋아요.",
+  "editorTitleHint": "어떤 이야기를 나눌까요?",
+  "editorBodyHint": "재료나 만드는 방법, 먹어 본 느낌을 자유롭게 적어 주세요.",
+  "editorSaving": "저장하고 있어요…",
+  "editorPublish": "이야기 올리기",
+  "editorSaveEdit": "수정 저장",
+  "ingLoadError": "재료를 불러오지 못했어요. 저장된 데이터는 지우지 않았어요. 다시 시도해 주세요.",
+  "ingNameRequired": "식재료 이름을 입력해 주세요.",
+  "ingNameTooLong": "식재료 이름은 50자 이내로 입력해 주세요.",
+  "ingDuplicate": "이미 있는 식재료예요. 띄어쓰기만 다른 이름은 같은 재료로 봐요.",
+  "ingNotReady": "저장 준비 중이에요. 잠시 후 다시 시도해 주세요.",
+  "ingSaveError": "저장하지 못했어요. 바꾸기 전 상태를 유지했으니 다시 시도해 주세요.",
+  "ingNotFound": "해당 식재료를 찾을 수 없어요.",
+  "ingAdded": "식재료를 추가하고 저장했어요.",
+  "ingDeleteTitle": "식재료를 삭제할까요?",
+  "ingDeleteBody": "“{name}” 항목과 체크 상태를 목록에서 삭제해요. 필요하면 다시 추가할 수 있어요.",
+  "@ingDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ingDeleted": "식재료를 삭제하고 저장했어요.",
+  "ingTitle": "나의 식재료",
+  "ingPreparing": "저장 데이터를 준비하고 있어요.",
+  "ingHeading": "가지고 있는 재료를 체크해 주세요.",
+  "ingIntro": "체크한 재료를 레시피 추천에 사용할 수 있어요.\n추가·수정·삭제와 체크 상태는 자동으로 저장돼요.",
+  "ingInputLabel": "식재료 직접 입력",
+  "ingInputHint": "예: 양파, 감자 등을 한 번에 하나씩 입력해 주세요.",
+  "ingAdd": "식재료 추가",
+  "ingTotal": "전체 {count}개",
+  "@ingTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ingOwned": "보유 재료 {count}개",
+  "@ingOwned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ingSaving": "저장 중이에요…",
+  "ingSaved": "기기에 저장됐어요.",
+  "ingNoneChecked": "체크한 재료가 없어요. 전체 목록에서 재료를 체크해 주세요.",
+  "ingEmpty": "아직 재료가 없어요. 위에서 식재료를 추가해 주세요.",
+  "ingManage": "{name} 관리",
+  "@ingManage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ingRename": "이름 수정",
+  "ingRemove": "항목 삭제",
+  "ingRenamed": "식재료 이름을 수정하고 저장했어요.",
+  "ingRenameTitle": "식재료 이름 수정",
+  "ingNameLabel": "식재료 이름",
+  "commonSaving": "저장 중…",
+  "commonSave": "저장",
+  "surveyAgeInvalid": "0~{max} 사이의 정수를 입력해 주세요.",
+  "@surveyAgeInvalid": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "surveyBudgetInvalid": "예산을 0 이상의 정수로 입력해 주세요.",
+  "surveyNeedAnswer": "한 가지 이상 응답해 주세요.",
+  "surveyCleared": "저장한 설문을 지웠어요.",
+  "surveySaved": "추천 설문을 저장했어요.",
+  "surveyClearTitle": "저장한 설문을 지울까요?",
+  "surveyClearBody": "나중에 마이페이지에서 다시 작성할 수 있어요.",
+  "commonClear": "지우기",
+  "surveySaveError": "설문을 저장하지 못했어요. 다시 시도해 주세요.",
+  "surveyTitle": "추천 설문",
+  "surveySave": "설문 저장",
+  "surveyIntro": "원하는 항목에만 답해 주세요. 저장한 답변은 메뉴 추천을 요청할 때 사용돼요.",
+  "surveyBasics": "기본 정보",
+  "surveyAge": "만 나이",
+  "surveyAgeHint": "예: 22",
+  "surveyAgeSuffix": "세",
+  "surveyGender": "성별",
+  "surveyCuisines": "선호하는 음식 종류",
+  "surveyMultiSelect": "여러 개 선택할 수 있어요.",
+  "surveyFavorites": "평소에 좋아하는 음식",
+  "surveyFavoritesHint": "예: 제육볶음, 돈가스, 마라탕",
+  "surveyFavoritesHelper": "메뉴 이름을 쉼표로 구분해 주세요.",
+  "surveyAdventure": "음식 모험 성향",
+  "surveyAdventureDesc": "1점은 대중적인 메뉴, 10점은 특이한 재료나 의외의 조합도 좋아해요.",
+  "surveyBudgetSection": "예산과 조리",
+  "surveyBudget": "한 끼 예산",
+  "surveyBudgetHint": "예: 8000",
+  "surveyBudgetSuffix": "원",
+  "surveyBudgetHelper": "한 끼에 쓸 수 있는 최대 금액이에요.",
+  "surveySkill": "요리 능력",
+  "surveySkillDesc": "1점은 간단한 조리도 어려워요. 10점은 복잡한 요리도 혼자 할 수 있어요.",
+  "surveyHealthSection": "건강과 식이 조건",
+  "surveyGoalsHelp": "식사에서 신경 쓰는 부분을 골라 주세요.",
+  "surveyAllergens": "알레르기 재료",
+  "surveyAllergensHint": "예: 땅콩, 새우",
+  "surveyListHelper": "여러 재료는 쉼표로 구분해 주세요.",
+  "surveyAvoid": "피하고 싶은 재료",
+  "surveyAvoidHint": "예: 고수, 가지",
+  "surveyHealthNote": "건강 관련 메모",
+  "surveyHealthNoteHint": "예: 매운 음식은 속이 불편해요.",
+  "surveyHealthNoteHelper": "추천에 반영할 식사 조건만 적어 주세요.",
+  "surveyClear": "설문 지우기",
+  "surveyNoAnswer": "응답 안 함",
+  "surveyScore": "{score}점",
+  "@surveyScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTitle": "설정",
+  "myLoadError": "마이페이지를 불러오지 못했어요.",
+  "myStatSaved": "즐겨찾기한 글",
+  "myStatWritten": "내가 쓴 글",
+  "myStatCooked": "요리한 메뉴",
+  "myRecommendSection": "맞춤 메뉴 추천",
+  "profileEdit": "프로필 수정",
+  "myStatNotLinked": "기록 연동 전",
+  "mySurveyEditDesc": "저장한 음식 취향과 식이 조건을 수정할 수 있어요.",
+  "mySurveyStartDesc": "나이, 선호 음식과 식이 조건을 메뉴 추천에 반영해요.",
+  "mySurveyEdit": "설문 수정",
+  "mySurveyStart": "설문 시작",
+  "myRecommendInfo": "추천에 쓰이는 정보",
+  "myAnswersDesc": "저장한 답변을 확인할 수 있어요.",
+  "myAnswersEmptyDesc": "설문을 저장하면 여기에 답변이 표시돼요.",
+  "myAgeValue": "{value}세",
+  "@myAgeValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "myBudgetValue": "{value}원",
+  "@myBudgetValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "myScoreValue": "{value}점 / 10점",
+  "@myScoreValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "myAnswersNone": "아직 저장한 답변이 없어요. 추천 설문에서 취향과 식이 조건을 알려 주세요.",
+  "profilePhotoError": "이 사진을 열 수 없어요. 다른 사진을 선택해 주세요.",
+  "profileSaved": "프로필을 저장했어요.",
+  "profileSaveError": "프로필을 저장하지 못했어요. 다시 시도해 주세요.",
+  "profileSave": "프로필 저장",
+  "profilePhoto": "프로필 사진",
+  "commonLoading": "불러오는 중…",
+  "profilePickPhoto": "사진 선택",
+  "profileRemovePhoto": "사진 제거",
+  "profileBio": "한 줄 소개 (선택)",
+  "recLoadFirst": "저장된 정보를 불러와 주세요.",
+  "recNeedSurvey": "먼저 취향 설문을 저장해 주세요.",
+  "recNeedIngredient": "사용할 수 있는 재료를 하나 이상 등록해 주세요.",
+  "recContextError": "저장된 재료와 설문을 불러오지 못했어요. 저장 형식과 연결 상태를 확인해 주세요.",
+  "recNoteTooLong": "추가 요청은 500자 이내로 입력해 주세요.",
+  "recFailed": "추천을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.",
+  "recErrSlow": "추천이 예상보다 오래 걸리고 있어요. 잠시 후 다시 시도해 주세요.",
+  "recErrNetwork": "서버에 연결할 수 없어요. 네트워크와 서버 실행 상태를 확인해 주세요.",
+  "recErrUnreadable": "추천 내용을 확인하지 못했어요. 다시 추천받아 주세요.",
+  "recErrFormat": "추천 응답 형식이 올바르지 않아요. 다시 추천받아 주세요.",
+  "recErrAi": "AI가 올바른 추천 내용을 보내지 못했어요. 다시 시도해 주세요.",
+  "recErrConfig": "서버의 API 키와 모델 설정이 필요해요.",
+  "recErrAuth": "접근 권한을 확인해 주세요. 로그인 또는 서버 인증 설정이 필요해요.",
+  "recErrQuota": "AI 이용 한도가 부족해요. 서버의 API 잔액을 확인해 주세요.",
+  "recErrRate": "요청이 잠시 몰렸어요. 조금 기다린 뒤 다시 시도해 주세요.",
+  "recErrRequest": "요청 조건 또는 API 설정을 확인해 주세요.",
+  "recErrAiTimeout": "AI 서버의 응답 시간이 초과됐어요. 잠시 후 다시 시도해 주세요.",
+  "recErrServer": "추천 서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.",
+  "demoErrNetwork": "데모: 네트워크 연결이 끊겼어요. 다시 시도해 주세요.",
+  "demoErrTimeout": "데모: 응답 대기 시간이 초과됐어요.",
+  "demoErrFormat": "데모: AI 응답 형식이 올바르지 않아요.",
+  "demoEggRiceTitle": "포근한 달걀 볶음밥",
+  "demoEggRiceSummary": "달걀과 밥으로 만드는 든든한 한 그릇",
+  "demoEggRiceReason": "밥과 달걀로 팬 하나에 쉽게 만들 수 있어요.",
+  "qtyCount": "{n}개",
+  "@qtyCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "qtyBowls": "{n}공기",
+  "@qtyBowls": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "qtyTbsp": "{n}큰술",
+  "@qtyTbsp": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "qtyBlock": "{n}모",
+  "@qtyBlock": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "qtyToTaste": "취향에 맞게 조금",
+  "qtyPinch": "조금",
+  "demoEggRiceStep1": "양파를 잘게 썰고 달걀을 그릇에 풀어 주세요.",
+  "demoEggRiceStep2": "팬에 식용유를 두르고 중불에서 양파가 투명해질 때까지 볶아요.",
+  "demoEggRiceStep3": "달걀을 넣고 저어 익힌 다음 밥을 넣어 고루 볶아요.",
+  "demoEggRiceStep4": "달걀과 밥을 충분히 익히고 소금으로 간을 맞춰 주세요.",
+  "demoEggRiceTip1": "남은 밥은 보관 상태를 먼저 확인해 주세요.",
+  "demoEggRiceTip2": "밥이 뭉쳤다면 주걱으로 가볍게 눌러 풀어 주세요.",
+  "demoTofuTitle": "노릇노릇 두부구이",
+  "demoTofuSummary": "겉은 바삭하고 속은 부드러운 간단 요리",
+  "demoTofuReason": "보유한 두부를 사용하고 조리 과정이 단순해 초보자에게 좋아요.",
+  "demoTofuStep1": "두부를 도톰하게 썰고 키친타월로 물기를 닦아요.",
+  "demoTofuStep2": "팬에 기름을 두르고 중불로 달궈 주세요.",
+  "demoTofuStep3": "두부 양면을 노릇하게 익혀요. 기름이 튀지 않도록 조심해 주세요.",
+  "demoTofuStep4": "소금을 조금 뿌리고 따뜻할 때 드세요.",
+  "demoTofuTip1": "물기를 닦으면 기름이 덜 튀어요.",
+  "demoTofuTip2": "두부가 팬에서 잘 떨어질 때 뒤집어 주세요.",
+  "demoBowlTitle": "부드러운 양파 달걀덮밥",
+  "demoBowlSummary": "달큰한 양파와 촉촉한 달걀의 조합",
+  "demoBowlReason": "밥, 양파, 달걀을 활용해 별다른 조리 기술 없이 만들 수 있어요.",
+  "demoBowlStep1": "양파를 얇게 썰고 달걀을 풀어요.",
+  "demoBowlStep2": "작은 팬에 물과 양파를 넣고 양파가 부드러워질 때까지 끓여요.",
+  "demoBowlStep3": "달걀을 고루 붓고 뚜껑을 덮어 완전히 익혀요.",
+  "demoBowlStep4": "소금으로 간을 맞춘 후 따뜻한 밥 위에 올려 주세요.",
+  "demoBowlTip1": "달걀은 흐르는 부분이 없도록 익혀 주세요.",
+  "recipeDetailTitle": "오늘의 레시피",
+  "recipeMeta": "{minutes}분 · {servings}인분 · {difficulty}",
+  "@recipeMeta": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "servings": {
+        "type": "int"
+      },
+      "difficulty": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeIngredients": "준비할 재료",
+  "recipeNeedToBuy": "추가 준비",
+  "recipeOwnedCheckQty": "보유 재료 · 수량 확인",
+  "recipeSteps": "차근차근 조리하기",
+  "recipeProgress": "{done} / {total} 단계 완료",
+  "@recipeProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "recipeDone": "완성! 맛있게 드세요.",
+  "recipeTips": "알아두면 좋아요",
+  "recipeAllergyWarning": "AI 추천은 알레르기 안전성을 보장하지 않아요. 원재료·소스 성분과 실제 보관 상태를 확인한 뒤 조리해 주세요.",
+  "recTitle": "오늘의 한 끼",
+  "recManageContext": "재료·설문 관리",
+  "recHeroTitle": "냉장고 속 재료로,\n오늘은 뭘 먹을까요?",
+  "recHeroBody": "내 재료와 취향에 맞는 한 끼를 찾아보세요.",
+  "recCheckSaved": "저장 정보를 확인해 주세요",
+  "recNoteLabel": "오늘의 추가 요청",
+  "recNoteHint": "예: 설거지가 적고 담백한 음식이 좋아요",
+  "recPrivacy": "추천을 누르면 재료와 설문 응답이 팀 서버와 AI 제공자에게 전송돼요.",
+  "recPreparing": "추천을 준비하고 있어요",
+  "recAsk": "내 재료로 추천받기",
+  "recDemoBadge": "데모 모드 · 실제 AI 호출 없음",
+  "recDemoMenu": "데모 상태 테스트",
+  "recDemoChanged": "데모 상태를 바꿨어요. 추천받기를 눌러 확인하세요.",
+  "recDemoSuccess": "정상 추천",
+  "recDemoEmpty": "추천 결과 없음",
+  "recDemoNetwork": "네트워크 실패",
+  "recDemoTimeout": "시간 초과",
+  "recDemoMalformed": "응답 형식 오류",
+  "recFridge": "내 냉장고 · {count}가지",
+  "@recFridge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recManage": "관리",
+  "recNoIngredients": "저장된 재료가 없어요. 재료 관리에서 추가해 주세요.",
+  "recExpired": " · 기한 지남",
+  "recExpiresToday": " · 오늘까지",
+  "recExpiredExcluded": "기한이 지난 재료 {count}개는 추천 요청에서 제외해요.",
+  "@recExpiredExcluded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recNoSurvey": "아직 저장된 설문이 없어요.",
+  "recAllergies": "알레르기: {list}",
+  "@recAllergies": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "recNone": "등록 없음",
+  "recDislikes": "피할 재료: {list}",
+  "@recDislikes": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "recTimeQuestion": "얼마나 여유가 있나요?",
+  "recMinutes": "{minutes}분",
+  "@recMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "recServingsQuestion": "몇 명이 먹나요?",
+  "recFewer": "인원 줄이기",
+  "recMore": "인원 늘리기",
+  "recServings": "{count}인분",
+  "@recServings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recLoadingTitle": "재료와 취향을 살펴보고 있어요",
+  "recLoadingBody": "조건에 맞는 메뉴와 조리 순서를 준비해요.\n잠시만 기다려 주세요.",
+  "recErrorTitle": "추천을 잠시 쉬고 있어요",
+  "recEmptyTitle": "조건에 맞는 메뉴가 없어요",
+  "recEmptyBody": "조리 시간을 늘리거나 다른 재료를 추가해 보세요.\n알레르기와 식단 제한은 그대로 유지해 주세요.",
+  "recResultsTitle": "오늘의 추천 {count}",
+  "@recResultsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recMissingNote": "부족한 재료는 따로 표시했어요.",
+  "recAnother": "다른 메뉴 보기",
+  "recMissing": "추가 준비: {list}",
+  "@recMissing": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "recAllOwned": "모든 재료를 보유하고 있어요 · 수량 확인 필요",
+  "costBuy": "장보기 약 {low}~{high}원",
+  "@costBuy": {
+    "placeholders": {
+      "low": {"type": "String"},
+      "high": {"type": "String"}
+    }
+  },
+  "costMeal": "이번 한 끼 몫 약 {low}~{high}원",
+  "@costMeal": {
+    "placeholders": {
+      "low": {"type": "String"},
+      "high": {"type": "String"}
+    }
+  },
+  "costUnknownShare": "쓰는 양을 모르는 재료 {count}개는 한 끼 몫에서 뺐어요.",
+  "@costUnknownShare": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "costStaples": "기본 양념은 집에 있다고 보고 금액에서 뺐어요: {list}",
+  "@costStaples": {
+    "placeholders": {
+      "list": {"type": "String"}
+    }
+  },
+  "costUnpriced": "가격 정보 없음: {list}",
+  "@costUnpriced": {
+    "placeholders": {
+      "list": {"type": "String"}
+    }
+  },
+  "costLeftovers": "남는 재료: {list}",
+  "@costLeftovers": {
+    "placeholders": {
+      "list": {"type": "String"}
+    }
+  },
+  "costLeftoverItem": "{name} {pack} 중 약 {percent}%",
+  "@costLeftoverItem": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "pack": {"type": "String"},
+      "percent": {"type": "int"}
+    }
+  },
+  "costWithinBudget": "한 끼 예산 {budget}원 안이에요.",
+  "@costWithinBudget": {
+    "placeholders": {
+      "budget": {"type": "String"}
+    }
+  },
+  "costMaybeOverBudget": "한 끼 예산 {budget}원을 넘을 수도 있어요.",
+  "@costMaybeOverBudget": {
+    "placeholders": {
+      "budget": {"type": "String"}
+    }
+  },
+  "costOverBudget": "한 끼 예산 {budget}원을 넘어요.",
+  "@costOverBudget": {
+    "placeholders": {
+      "budget": {"type": "String"}
+    }
+  },
+  "costSource": "부족한 재료 기준 · KAMIS 소매가격(2026-11-27), 전통시장~마트 가격",
+  "recViewRecipe": "레시피 보기 →",
+  "demoStorageError": "앱 저장소를 열지 못했어요.",
+  "demoConfigError": "APP_MODE와 API_BASE_URL을 확인해 주세요. 배포 앱에는 HTTPS 서버 주소가 필요해요.",
+  "ctxSaveError": "저장하지 못했어요. 다시 시도해 주세요.",
+  "ctxBadge": "팀 연동용 입력 화면",
+  "ctxHeading": "저장한 정보로 추천해요",
+  "ctxIngredientName": "재료명",
+  "ctxRemoveIngredient": "재료 삭제",
+  "ctxQuantity": "보유량 (예: 2개, 200g)",
+  "ctxAddExpiry": "기한 등록 (선택)",
+  "ctxClearExpiry": "기한 지우기",
+  "ctxAddIngredient": "재료 추가",
+  "ctxPreferences": "나의 취향",
+  "ctxAllergies": "알레르기",
+  "ctxAllergiesHint": "예: 달걀, 땅콩 (쉼표로 구분)",
+  "ctxAvoidHint": "예: 고수, 버섯",
+  "ctxCuisines": "선호하는 요리",
+  "ctxCuisinesHint": "예: 한식, 양식",
+  "ctxDiet": "식단",
+  "ctxSpice": "매운맛",
+  "ctxSkill": "요리 경험",
+  "ctxDefaultMinutes": "기본 조리 시간",
+  "ctxDefaultServings": "기본 인분",
+  "ctxSaveAndBack": "저장하고 추천으로 돌아가기",
+  "ctxRequired": "입력해 주세요.",
+  "settingsAccount": "계정",
+  "settingsSignedInAs": "{name}님으로 로그인 중",
+  "settingsLogoutConfirmTitle": "로그아웃할까요?",
+  "settingsLogoutConfirmBody": "다시 로그인하면 이어서 쓸 수 있어요. 이 기기에 저장한 식재료와 설문은 지워지지 않아요.",
+  "settingsLoggingOut": "로그아웃하고 있어요…",
+  "@settingsSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldComment": "댓글",
+  "postImageTooLarge": "사진은 5MB까지 올릴 수 있어요.",
+  "postImageUnsupported": "JPG, PNG, WEBP 사진만 올릴 수 있어요.",
+  "errCommentDeleteDenied": "내 댓글만 지울 수 있어요.",
+  "editorAddPhoto": "사진 추가",
+  "editorChangePhoto": "사진 바꾸기",
+  "editorRemovePhoto": "사진 빼기",
+  "editorPhotoError": "사진을 불러오지 못했어요. 다른 사진을 골라 주세요.",
+  "postPhoto": "글 사진",
+  "postLike": "좋아요",
+  "postLikeCount": "좋아요 {count}",
+  "postBookmarkAdd": "즐겨찾기",
+  "postBookmarkRemove": "즐겨찾기 해제",
+  "postBookmarked": "즐겨찾기에 담았어요.",
+  "postUnbookmarked": "즐겨찾기에서 뺐어요.",
+  "commentsTitle": "댓글 {count}",
+  "commentHint": "댓글을 남겨 보세요",
+  "commentSend": "등록",
+  "commentEmpty": "아직 댓글이 없어요. 첫 댓글을 남겨 보세요.",
+  "commentDeleteTitle": "댓글을 지울까요?",
+  "commentDeleteBody": "지운 댓글은 되돌릴 수 없어요.",
+  "commentLoadError": "댓글을 불러오지 못했어요.",
+  "savedPostsTitle": "즐겨찾기한 글",
+  "savedPostsEmpty": "아직 즐겨찾기한 글이 없어요.\n커뮤니티 글에서 책갈피를 눌러 담아 보세요.",
+  "@postLikeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@commentsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errImageUpload": "사진을 올리지 못했어요. 잠시 후 다시 시도해 주세요.",
+  "errSessionExpired": "로그인이 만료됐어요. 다시 로그인해 주세요.",
+  "errPostGone": "글이 삭제되어 반영할 수 없어요. 목록을 새로 불러와 주세요.",
+  "ingCategorySeasoning": "조미료·양념",
+  "ingCategoryVegetable": "채소",
+  "ingCategoryFruit": "과일",
+  "ingCategoryMeat": "고기",
+  "ingCategorySeafood": "해산물",
+  "ingCategoryEggDairy": "달걀·유제품",
+  "ingCategoryGrainNoodle": "밥·면·빵",
+  "ingCategoryProcessed": "가공식품",
+  "ingCategoryOther": "기타",
+  "ingChangeCategory": "분류 바꾸기",
+  "ingCategoryTitle": "{name} 분류",
+  "ingCategoryAuto": "자동 ({category})",
+  "ingCategoryChanged": "분류를 바꾸고 저장했어요.",
+  "@ingCategoryTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@ingCategoryAuto": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  }
+}

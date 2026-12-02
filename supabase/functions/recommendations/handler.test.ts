@@ -1,0 +1,159 @@
+// 실행: node --test "supabase/functions/recommendations/*.test.ts"
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHandler } from './handler.ts';
+
+const URL_ = 'https://proj.supabase.co/functions/v1/recommendations';
+const ENV = {
+  SUPABASE_URL: 'https://proj.supabase.co',
+  SUPABASE_PUBLISHABLE_KEYS: JSON.stringify({ default: 'sb_publishable_test' }),
+  OPENROUTER_API_KEY: 'sk-or-v1-secret',
+};
+
+function body(): any {
+  return {
+    today: '2026-11-26', maxMinutes: 20, servings: 1, note: '',
+    ingredients: [{ id: 'egg', name: '달걀', quantity: '4개', expiresOn: null }],
+    survey: {
+      allergies: [], dislikes: [], preferredCuisines: ['한식'],
+      diet: '제한 없음', spiceLevel: '순한 맛', skillLevel: '초보', maxMinutes: 20, servings: 1,
+    },
+  };
+}
+
+const RECIPE = {
+  id: 'egg', title: '달걀요리', summary: '간단', reason: '달걀', minutes: 10, servings: 1, difficulty: '쉬움',
+  ingredients: [{ name: '달걀', quantity: '2개', pantryId: 'egg', packShare: null }],
+  steps: ['익혀요.'], tips: [],
+};
+
+type Call = { url: string; init: RequestInit };
+
+function fakeFetch(opts: { auth?: number | 'throw'; ai?: number | 'throw' | 'timeout'; aiBody?: unknown } = {}) {
+  const calls: Call[] = [];
+  const fn = async (input: any, init: RequestInit = {}) => {
+    const url = String(input);
+    calls.push({ url, init });
+    if (url.endsWith('/auth/v1/user')) {
+      if (opts.auth === 'throw') throw new TypeError('network');
+      return new Response('{}', { status: opts.auth ?? 200 });
+    }
+    if (opts.ai === 'throw') throw new TypeError('network');
+    if (opts.ai === 'timeout') throw new DOMException('timed out', 'TimeoutError');
+    const envelope = opts.aiBody ?? { choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ recipes: [RECIPE] }) } }] };
+    return new Response(JSON.stringify(envelope), { status: opts.ai ?? 200 });
+  };
+  return { fn: fn as typeof fetch, calls };
+}
+
+function post(data: unknown, headers: Record<string, string> = { authorization: 'Bearer user-jwt' }, type = 'application/json') {
+  return new Request(URL_, { method: 'POST', headers: { 'content-type': type, ...headers }, body: typeof data === 'string' ? data : JSON.stringify(data) });
+}
+
+async function run(req: Request, f = fakeFetch(), env: Record<string, string | undefined> = ENV) {
+  const logs: string[] = [];
+  const res = await createHandler({ fetch: f.fn, env, log: (m) => logs.push(m) })(req);
+  const text = await res.text();
+  return { res, json: text ? JSON.parse(text) : null, calls: f.calls, logs };
+}
+
+test('OPTIONS answers CORS preflight', async () => {
+  const { res } = await run(new Request(URL_, { method: 'OPTIONS' }));
+  assert.equal(res.status, 204);
+  assert.equal(res.headers.get('access-control-allow-origin'), '*');
+  assert.match(res.headers.get('access-control-allow-headers')!, /authorization/);
+  assert.match(res.headers.get('access-control-allow-methods')!, /POST/);
+});
+
+test('GET is not allowed', async () => {
+  const { res, json } = await run(new Request(URL_));
+  assert.equal(res.status, 405);
+  assert.deepEqual(json, { error: 'method_not_allowed' });
+});
+
+test('missing token is 401 without calling anyone', async () => {
+  const { res, json, calls } = await run(post(body(), {}));
+  assert.equal(res.status, 401);
+  assert.deepEqual(json, { error: 'unauthorized' });
+  assert.equal(calls.length, 0);
+  assert.equal(res.headers.get('access-control-allow-origin'), '*');
+});
+
+test('rejected token is 401, auth outage is 502', async () => {
+  for (const status of [401, 403]) {
+    const r = await run(post(body()), fakeFetch({ auth: status }));
+    assert.equal(r.res.status, 401);
+    assert.deepEqual(r.json, { error: 'unauthorized' });
+    assert.equal(r.calls.length, 1);
+  }
+  for (const auth of [500, 'throw'] as const) {
+    const r = await run(post(body()), fakeFetch({ auth }));
+    assert.equal(r.res.status, 502);
+    assert.deepEqual(r.json, { error: 'auth_unavailable' });
+  }
+});
+
+test('auth check sends the user token and the publishable key', async () => {
+  const { calls } = await run(post(body()));
+  const h = new Headers(calls[0].init.headers);
+  assert.equal(calls[0].url, 'https://proj.supabase.co/auth/v1/user');
+  assert.equal(h.get('authorization'), 'Bearer user-jwt');
+  assert.equal(h.get('apikey'), 'sb_publishable_test');
+  const legacy = await run(post(body()), fakeFetch(), { ...ENV, SUPABASE_PUBLISHABLE_KEYS: undefined, SUPABASE_ANON_KEY: 'anon-legacy' });
+  assert.equal(new Headers(legacy.calls[0].init.headers).get('apikey'), 'anon-legacy');
+});
+
+test('missing OpenRouter key is 503 server_not_configured', async () => {
+  const { res, json } = await run(post(body()), fakeFetch(), { ...ENV, OPENROUTER_API_KEY: undefined });
+  assert.equal(res.status, 503);
+  assert.deepEqual(json, { error: 'server_not_configured' });
+});
+
+test('success calls OpenRouter with the secret key and returns recipes', async () => {
+  const { res, json, calls, logs } = await run(post(body()));
+  assert.equal(res.status, 200);
+  assert.equal(json.recipes[0].id, 'egg');
+  const ai = calls[1];
+  assert.equal(ai.url, 'https://openrouter.ai/api/v1/chat/completions');
+  assert.equal(new Headers(ai.init.headers).get('authorization'), 'Bearer sk-or-v1-secret');
+  const sent = JSON.parse(String(ai.init.body));
+  assert.equal(sent.model, 'nvidia/nemotron-3.5-super-vl:free');
+  assert.equal(sent.max_tokens, 8000);
+  assert.ok(ai.init.signal instanceof AbortSignal);
+  for (const line of logs) {
+    assert.ok(!line.includes('sk-or-v1-secret') && !line.includes('user-jwt') && !line.includes('달걀'));
+  }
+});
+
+test('OpenRouter errors map like the python server', async () => {
+  for (const [status, expected] of [[429, 429], [402, 402], [500, 502], [404, 502]] as const) {
+    const r = await run(post(body()), fakeFetch({ ai: status, aiBody: { error: { message: 'nope' } } }));
+    assert.equal(r.res.status, expected);
+    assert.deepEqual(r.json, { error: 'ai_provider_error' });
+  }
+  const t = await run(post(body()), fakeFetch({ ai: 'timeout' }));
+  assert.equal(t.res.status, 504);
+  assert.deepEqual(t.json, { error: 'ai_timeout' });
+  const u = await run(post(body()), fakeFetch({ ai: 'throw' }));
+  assert.equal(u.res.status, 502);
+  assert.deepEqual(u.json, { error: 'ai_unreachable' });
+  const inc = await run(post(body()), fakeFetch({ aiBody: { choices: [{ finish_reason: 'length', message: { content: '' } }] } }));
+  assert.equal(inc.res.status, 502);
+  assert.deepEqual(inc.json, { error: 'incomplete_ai_response' });
+});
+
+test('bad bodies are rejected before calling OpenRouter', async () => {
+  const notJson = await run(post('a=b', undefined, 'text/plain'));
+  assert.equal(notJson.res.status, 400);
+  assert.deepEqual(notJson.json, { error: 'expected_json' });
+  const big = await run(post('x'.repeat(128 * 1024 + 1)));
+  assert.equal(big.res.status, 413);
+  assert.deepEqual(big.json, { error: 'invalid_body_size' });
+  const broken = await run(post('{oops'));
+  assert.equal(broken.res.status, 400);
+  assert.deepEqual(broken.json, { error: 'invalid_json' });
+  const invalid = await run(post({ ...body(), servings: 9 }));
+  assert.equal(invalid.res.status, 400);
+  assert.deepEqual(invalid.json, { error: 'invalid_request' });
+  for (const r of [notJson, big, broken, invalid]) assert.ok(r.calls.every((c) => !c.url.includes('openrouter')));
+});

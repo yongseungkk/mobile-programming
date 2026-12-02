@@ -34,6 +34,18 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  supabase_flutter: 2.18.3
+  uuid: 4.6.0
+  # 찬범(추천): http, shared_preferences / 용승(식재료): shared_preferences
+  # 경환(마이페이지): image_picker, path_provider, shared_preferences
+  http: ^1.6.0
+  shared_preferences: ^2.5.6
+  image_picker: ^1.2.4
+  path_provider: ^2.1.6
+  flutter_localizations:
+    sdk: flutter
+  # 언어 선택(한국어/English)
+  intl: ^0.20.3
 
 dev_dependencies:
   flutter_test:
@@ -45,12 +57,16 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  fake_async: 1.3.3
+  # 용승 식재료 테스트용
+  shared_preferences_platform_interface: ^2.4.2
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
 # The following section is specific to Flutter packages.
 flutter:
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

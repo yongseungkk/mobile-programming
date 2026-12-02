@@ -1,0 +1,6 @@
+# 언어 선택(한국어/English) 번역 파일 설정. flutter pub get / flutter run 때 자동 생성된다.
+arb-dir: lib/l10n
+template-arb-file: app_ko.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
