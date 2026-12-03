@@ -21,4 +21,11 @@ abstract final class UserDataKind {
   static const ingredients = 'ingredients';
   static const myPage = 'my_page';
   static const recentRecipes = 'recent_recipes';
+
+  /// 내가 만든 요리 기록 (2026-12-03). 서버 표에 이 종류를 더하는 SQL이 필요하다
+  /// (supabase/user-app-data-kinds-2026-12-03.sql).
+  static const cookedDishes = 'cooked_dishes';
+
+  /// 이번 주 식단(최근 8개, 2026-12-03). 같은 SQL로 허용됨.
+  static const mealPlans = 'meal_plans';
 }

@@ -36,7 +36,7 @@ void main() {
     final repo = MemoryRepository();
     final c = IngredientController(repo);
     await c.initialize();
-    expect(c.items.map((e) => e.name), ['소금', '당근', '설탕', '무']);
+    expect(c.items.map((e) => e.name), ['소금', '설탕', '간장', '식용유', '후추']);
     expect(await c.add('대 파'), isNull);
     expect(await c.add('대\t파'), contains('이미'));
     expect(await c.add('대\u3000파'), contains('이미'));
@@ -63,12 +63,12 @@ void main() {
     await c.add('양 파');
     final next = IngredientController(
       repo,
-      defaults: [...defaultIngredientNames, '양파', '후추'],
+      defaults: [...defaultIngredientNames, '양파', '마늘'],
     );
     await next.initialize();
     expect(next.items.where((e) => ingredientKey(e.name) == '양파').length, 1);
     expect(next.items.any((e) => e.name == '소금'), isFalse);
-    expect(next.items.last.name, '후추');
+    expect(next.items.last.name, '마늘');
   });
 
   test('저장 실패 시 이전 데이터 유지, 재시도 가능', () async {
@@ -78,7 +78,7 @@ void main() {
     final old = repo.data;
     repo.failSave = true;
     expect(await c.add('감자'), contains('저장하지 못했어'));
-    expect(c.items.length, 4);
+    expect(c.items.length, 5);
     expect(repo.data, old);
     repo.failSave = false;
     expect(await c.add('감자'), isNull);
@@ -124,7 +124,7 @@ void main() {
     await tester.tap(find.text('식재료 추가'));
     await tester.pumpAndSettle();
     expect(find.textContaining('이미 있는 식재료예요'), findsOneWidget);
-    expect(c.items.length, 6);
+    expect(c.items.length, 7);
     await tester.ensureVisible(find.byTooltip('소금 관리'));
     await tester.tap(find.byTooltip('소금 관리'));
     await tester.pumpAndSettle();
@@ -135,21 +135,21 @@ void main() {
         of: find.byType(AlertDialog),
         matching: find.byType(TextField),
       ),
-      '후추',
+      '참기름',
     );
     await tester.tap(find.text('저장'));
     await tester.pumpAndSettle();
-    expect(c.items.first.name, '후추');
+    expect(c.items.first.name, '참기름');
     await tester.tap(find.byKey(ValueKey(c.items.first.id)));
     await tester.pumpAndSettle();
     expect(c.items.first.selected, isTrue);
-    await tester.tap(find.byTooltip('후추 관리'));
+    await tester.tap(find.byTooltip('참기름 관리'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('항목 삭제'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('삭제'));
     await tester.pumpAndSettle();
-    expect(c.items.any((e) => e.name == '후추'), isFalse);
+    expect(c.items.any((e) => e.name == '참기름'), isFalse);
     expect(tester.takeException(), isNull);
   });
 

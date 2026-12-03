@@ -12,9 +12,19 @@ import 'post_repository.dart';
 import 'package:cooking/l10n/l10n.dart';
 
 class PostEditorPage extends StatefulWidget {
-  const PostEditorPage({super.key, required this.repository, this.post});
+  const PostEditorPage({
+    super.key,
+    required this.repository,
+    this.post,
+    this.initialTitle,
+    this.initialBody,
+  });
   final PostRepository repository;
   final CommunityPost? post;
+
+  /// 새 글을 미리 채울 제목·본문 (만든 요리 공유, 도원 추가 2026-12-03). [post]가 있으면 쓰지 않는다.
+  final String? initialTitle;
+  final String? initialBody;
   @override
   State<PostEditorPage> createState() => _PostEditorPageState();
 }
@@ -39,8 +49,8 @@ class _PostEditorPageState extends State<PostEditorPage> {
 
   bool get _dirty =>
       _imageChanged ||
-      _title.text != (widget.post?.title ?? '') ||
-      _body.text != (widget.post?.body ?? '');
+      _title.text != (widget.post?.title ?? widget.initialTitle ?? '') ||
+      _body.text != (widget.post?.body ?? widget.initialBody ?? '');
 
   Future<void> _pickPhoto() async {
     if (_busy || _pickingPhoto) return;
@@ -119,8 +129,12 @@ class _PostEditorPageState extends State<PostEditorPage> {
   @override
   void initState() {
     super.initState();
-    _title = TextEditingController(text: widget.post?.title);
-    _body = TextEditingController(text: widget.post?.body);
+    _title = TextEditingController(
+      text: widget.post?.title ?? widget.initialTitle,
+    );
+    _body = TextEditingController(
+      text: widget.post?.body ?? widget.initialBody,
+    );
   }
 
   @override

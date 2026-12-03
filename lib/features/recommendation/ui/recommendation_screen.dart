@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../data/demo_recommendation_service.dart';
 import '../models/recipe.dart';
-import '../models/recipe_cost.dart';
+import '../data/recommendation_service.dart';
 import '../recommendation_controller.dart';
-import 'recipe_cost_view.dart';
+import 'cooldown_retry_button.dart';
 import 'recipe_detail_screen.dart';
 import 'package:cooking/l10n/l10n.dart';
 
@@ -12,11 +12,15 @@ class RecommendationScreen extends StatefulWidget {
     super.key,
     required this.controller,
     this.onEditContext,
+    this.onCooked,
   });
 
   /// Owned and disposed by the parent so this screen can live inside a team tab.
   final RecommendationController controller;
   final Future<void> Function()? onEditContext;
+
+  /// 레시피 아래 [오늘 이걸로 만들었어요] (도원 추가, 2026-12-03). 없으면 버튼이 없다.
+  final CookedCallback? onCooked;
   @override
   State<RecommendationScreen> createState() => _RecommendationScreenState();
 }
@@ -406,12 +410,15 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
             Icons.cloud_off_outlined,
             tr.recErrorTitle,
             f.message,
+            // 429(사용하는 사람이 많음)면 사람마다 다른 시간을 센 뒤 다시 시도 (2026-12-02).
             action: f.retryable
-                ? OutlinedButton.icon(
+                ? CooldownRetryButton(
                     key: const Key('retry-button'),
+                    seconds: f.kind == RecommendationFailureKind.rateLimit
+                        ? rateLimitWaitSeconds()
+                        : 0,
+                    label: tr.commonRetry,
                     onPressed: c.retry,
-                    icon: const Icon(Icons.refresh),
-                    label: Text(tr.commonRetry),
                   )
                 : null,
           ),
@@ -458,7 +465,8 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
       key: Key('recipe-${recipe.id}'),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => RecipeDetailScreen(recipe: recipe),
+          builder: (_) =>
+              RecipeDetailScreen(recipe: recipe, onCooked: widget.onCooked),
         ),
       ),
       child: Padding(
@@ -536,13 +544,7 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
                 tr.recAllOwned,
                 style: TextStyle(fontSize: 12, color: Color(0xff21634e)),
               ),
-            // 부족한 재료 예상 금액 (도원 추가, 2026-11-30)
-            if (recipe.missingIngredients.isNotEmpty)
-              RecipeCostView(
-                key: Key('cost-${recipe.id}'),
-                cost: estimateCost(recipe),
-                budget: c.contextData?.survey?.budgetPerMealKrw,
-              ),
+            // 예상 금액 표시는 2026-12-02 도원 결정으로 뺐다(가게마다 가격이 달라서).
             const SizedBox(height: 12),
             Align(
               alignment: Alignment.centerRight,

@@ -19,6 +19,10 @@ class FakeAuthRepository implements AuthRepository {
   int loginCalls = 0;
   int signupCalls = 0;
   Completer<void>? loginWait;
+
+  /// 마지막으로 로그인·가입에 쓴 이메일(아이디는 내부 이메일로 바뀐 값).
+  String? lastEmail;
+  String? signupError;
   @override
   AppUser? get currentUser => _user;
   @override
@@ -31,6 +35,7 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> signIn({required String email, required String password}) async {
     loginCalls++;
+    lastEmail = email;
     if (loginWait != null) await loginWait!.future;
     if (loginError != null) throw AppFailure(loginError!);
     setUser(testUser);
@@ -43,6 +48,8 @@ class FakeAuthRepository implements AuthRepository {
     required String displayName,
   }) async {
     signupCalls++;
+    lastEmail = email;
+    if (signupError != null) throw AppFailure(signupError!);
     if (confirmEmail) return false;
     setUser(testUser);
     return true;

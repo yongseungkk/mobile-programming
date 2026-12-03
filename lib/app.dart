@@ -23,6 +23,7 @@ class MyApp extends StatelessWidget {
     required this.postRepository,
     this.initialTab = HomeTab.ingredients,
     this.userDataRemote,
+    this.askSurveyOnFirstLogin = false,
   });
   final AuthRepository authRepository;
   final PostRepository postRepository;
@@ -32,6 +33,9 @@ class MyApp extends StatelessWidget {
 
   /// 로그인 뒤 처음 보일 탭. 테스트에서 특정 탭을 바로 열 때 쓴다.
   final HomeTab initialTab;
+
+  /// 첫 로그인 때 설문이 비어 있으면 설문 화면을 띄운다(실제 앱에서만 켬).
+  final bool askSurveyOnFirstLogin;
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<Locale>(
     valueListenable: appLocale,
@@ -48,6 +52,7 @@ class MyApp extends StatelessWidget {
         postRepository: postRepository,
         initialTab: initialTab,
         userDataRemote: userDataRemote,
+        askSurveyOnFirstLogin: askSurveyOnFirstLogin,
       ),
     ),
   );

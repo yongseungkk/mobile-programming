@@ -37,16 +37,17 @@ void main() {
     await open(tester);
     await tester.tap(find.byKey(const Key('auth-submit')));
     await tester.pump();
-    expect(find.text('이메일을 입력해 주세요.'), findsOneWidget);
+    // 2026-12-02 아이디 가입으로 바뀌어 첫 칸 안내가 아이디로 바뀜.
+    expect(find.text('아이디를 입력해 주세요.'), findsOneWidget);
     expect(auth.loginCalls, 0);
   });
   testWidgets('login failure is visible and retry signs in', (tester) async {
-    auth.loginError = '이메일 또는 비밀번호를 확인해 주세요.';
+    auth.loginError = '아이디(또는 이메일)와 비밀번호를 확인해 주세요.';
     await open(tester);
     await credentials(tester);
     await tester.tap(find.byKey(const Key('auth-submit')));
     await tester.pumpAndSettle();
-    expect(find.text('이메일 또는 비밀번호를 확인해 주세요.'), findsOneWidget);
+    expect(find.text('아이디(또는 이메일)와 비밀번호를 확인해 주세요.'), findsOneWidget);
     auth.loginError = null;
     await tester.tap(find.byKey(const Key('auth-submit')));
     await tester.pumpAndSettle();

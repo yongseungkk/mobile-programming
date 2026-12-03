@@ -67,8 +67,9 @@ class ServerTests(unittest.TestCase):
             with self.subTest(key=key):
                 r = result(); r['recipes'][0][key] = value
                 with self.assertRaises(server.ApiError): server.validate_recipes(r, data)
+        # 2026-12-03부터 없는 번호라도 이름이 냉장고에 있으면 바로잡는다(전에는 답 전체를 거절)
         r = result(); r['recipes'][0]['ingredients'][0]['pantryId'] = 'unknown'
-        with self.assertRaises(server.ApiError): server.validate_recipes(r, data)
+        self.assertEqual(server.validate_recipes(r, data)['recipes'][0]['ingredients'][0]['pantryId'], 'egg')
         r = result(); r['recipes'][0]['ingredients'][0]['name'] = '땅콩'
         with self.assertRaises(server.ApiError): server.validate_recipes(r, data)
 
@@ -120,6 +121,155 @@ class ServerTests(unittest.TestCase):
         # 안내문도 같아야 한다 (템플릿 문자열의 줄바꿈은 JS에서 \n으로 읽힌다).
         prompt = ts.split('export const SYSTEM_PROMPT = `', 1)[1].split('`;', 1)[0].replace('\r\n', '\n')
         self.assertEqual(prompt, server.SYSTEM_PROMPT)
+        plan_prompt = ts.split('export const MEAL_PLAN_PROMPT = `', 1)[1].split('`;', 1)[0].replace('\r\n', '\n')
+        self.assertEqual(plan_prompt, server.MEAL_PLAN_PROMPT)
+
+    # ---- 3단계: 식단에서 고른 요리 하나의 조리법 (targetTitle, 2026-12-02) ----
+    def test_target_request(self):
+        data = request(); data.update(ingredients=[], avoidTitles=['제육볶음'], targetTitle=' 제육볶음 ',
+                                      targetIngredients=['돼지고기 300g', '양파 1/2개'])
+        req = server.validate_request(data)
+        self.assertEqual(req['targetTitle'], '제육볶음')
+        self.assertEqual(req['targetIngredients'], ['돼지고기 300g', '양파 1/2개'])
+        self.assertNotIn('avoidTitles', req)
+        self.assertNotIn('avoidDishTypes', req)
+        for bad in [{'targetTitle': 'x' * 61}, {'targetTitle': ''}, {'targetTitle': '제육볶음', 'targetIngredients': ['a'] * 31},
+                    {'targetTitle': '제육볶음', 'targetIngredients': ['x' * 101]}]:
+            with self.subTest(bad=bad):
+                data = request(); data.update(bad)
+                with self.assertRaises(server.ApiError): server.validate_request(data)
+        self.assertIn('targetTitle', server.SYSTEM_PROMPT)
+
+    def test_target_answer(self):
+        data = request(); data.update(avoidTitles=['제육볶음'], targetTitle='제육볶음')
+        req = server.validate_request(data)
+        r = result()['recipes'][0]
+        r.update(id='r1', title='매콤 제육볶음', ingredients=[{'name': '돼지고기', 'quantity': '300g', 'pantryId': None}])
+        r2 = result()['recipes'][0]; r2.update(id='r2', title='다른 요리')
+        out = server.validate_recipes({'recipes': [r, r2]}, req)
+        self.assertEqual(len(out['recipes']), 1)
+        self.assertEqual(out['recipes'][0]['title'], '제육볶음')
+
+    # ---- 일주일 식단 모드 (2026-12-02, 함수 logic.test.ts와 같은 경우) ----
+    def plan_request(self, **over):
+        data = request(); data.update({'mode': 'meal_plan', 'mains': ['돼지고기', '두부'], 'days': 4, 'mealsPerWeek': 4})
+        data.update(over)
+        return data
+
+    @staticmethod
+    def dish(**over):
+        d = {'id': 'd1', 'title': '제육볶음', 'main': '돼지고기', 'reason': '돼지고기를 맛있게 써요', 'minutes': 20,
+             'ingredients': [{'name': '돼지고기', 'quantity': '300g', 'pantryId': None},
+                             {'name': '양파', 'quantity': '1/2개', 'pantryId': None}]}
+        d.update(over)
+        return d
+
+    def test_meal_plan_request(self):
+        req = server.validate_request(self.plan_request(ingredients=[]))
+        self.assertEqual(req['mode'], 'meal_plan')
+        self.assertEqual(req['mains'], ['돼지고기', '두부'])
+        self.assertEqual(req['dishCount'], 6)  # 메인 재료 2개 × 3 (2026-12-03, #18)
+        self.assertEqual(server.validate_request(self.plan_request(days=7, mains=['돼지고기', '두부', '닭고기', '감자']))['dishCount'], 10)
+        self.assertEqual(server.validate_request(self.plan_request(days=2, mains=['돼지고기', '두부', '닭고기']))['dishCount'], 5)
+        for bad in [{'mains': []}, {'mains': ['x' * 31]}, {'mains': ['a'] * 11}, {'days': 0}, {'days': 8},
+                    {'mealsPerWeek': 0}, {'mealsPerWeek': 22}, {'mode': 'other'}]:
+            with self.subTest(bad=bad):
+                with self.assertRaises(server.ApiError): server.validate_request(self.plan_request(**bad))
+        data = request(); data['ingredients'] = []
+        with self.assertRaises(server.ApiError): server.validate_request(data)
+
+    def test_meal_plan_payload(self):
+        payload = server.build_payload(server.validate_request(self.plan_request()), 'test/model')
+        self.assertEqual(payload['messages'][0]['content'], server.MEAL_PLAN_PROMPT)
+        self.assertEqual(payload['response_format']['json_schema']['name'], 'weekly_meal_plan')
+        en = server.build_payload(server.validate_request(self.plan_request(language='en')), 'test/model')
+        self.assertIn('dishes in English.', en['messages'][0]['content'])
+
+    def test_meal_plan_answer(self):
+        req = server.validate_request(self.plan_request(days=1))
+        req['survey']['allergies'] = ['대두']
+        dishes = [self.dish(), self.dish(id='d2', title='두부조림', main='두부'),
+                  self.dish(id='d3', title='닭볶음탕', main='닭고기'),
+                  self.dish(id='d4', title='돼지고기 김치찌개', ingredients=[
+                      {'name': '달걀', 'quantity': '1개', 'pantryId': None},
+                      {'name': '돼지고기', 'quantity': '200g', 'pantryId': 'nope'}]),
+                  self.dish(id='d5', title='돼지고기 숙주볶음'), self.dish(id='d6', title='돼지고기 수육'),
+                  self.dish(id='d7', title='돼지고기 덮밥')]
+        out = server.validate_meal_plan({'dishes': dishes}, req)
+        self.assertEqual([d['id'] for d in out['dishes']], ['d1', 'd4', 'd5', 'd6'])
+        self.assertEqual(out['dishes'][1]['ingredients'][0]['pantryId'], 'egg')
+        self.assertIsNone(out['dishes'][1]['ingredients'][1]['pantryId'])
+        for empty in [[self.dish(main='닭고기')], []]:
+            with self.assertRaises(server.ApiError): server.validate_meal_plan({'dishes': empty}, server.validate_request(self.plan_request()))
+
+    def test_plan_retry_threshold_and_merge(self):
+        req = server.validate_request(self.plan_request(days=5))
+        d = lambda i, t: {'id': i, 'title': t}
+        self.assertTrue(server.plan_is_short({'dishes': [d('a', 'x'), d('b', 'y')]}, req))
+        self.assertFalse(server.plan_is_short({'dishes': [d('a', 'x'), d('b', 'y'), d('c', 'z')]}, req))
+        merged = server.merge_plan_dishes([d('d1', '제육볶음')], [d('d1', '돼지고기 제육볶음'), d('d1', '두부조림')], 6)
+        self.assertEqual([(x['id'], x['title']) for x in merged], [('d1', '제육볶음'), ('d1-2', '두부조림')])
+
+    def test_swapped_pantry_ids_are_fixed_by_name(self):
+        # 2026-12-03 실제 확인: AI가 감자에 달걀 번호를 붙여 답 전체가 502 → 이름으로 바로잡기
+        data = request(); data['ingredients'].append({'id': 'potato', 'name': '감자', 'quantity': '2개', 'expiresOn': None})
+        req = server.validate_request(data)
+        r = result()
+        r['recipes'][0]['ingredients'] = [
+            {'name': '달걀', 'quantity': '1개', 'pantryId': 'potato'},
+            {'name': '감자', 'quantity': '1개', 'pantryId': 'egg'},
+            {'name': '대파', 'quantity': '1대', 'pantryId': 'egg'}]
+        items = server.validate_recipes(r, req)['recipes'][0]['ingredients']
+        self.assertEqual([i['pantryId'] for i in items], ['egg', 'potato', None])
+
+    def test_plan_retry_timeout_budget(self):
+        # 2026-12-03 검토: 다시 묻기가 첫 답 시간까지 합쳐 앱 기다림(65초)을 넘지 않게 55초 안에서만
+        self.assertEqual(server.plan_retry_timeout(5), 50)
+        self.assertEqual(server.plan_retry_timeout(24), 31)
+        self.assertEqual(server.plan_retry_timeout(60), 0)
+
+    def test_titles_follow_answer_language(self):
+        # 2026-12-03: 영어 태블릿에서 요리 이름만 한국어로 나옴("라면국") → 답 언어를 따르게
+        for p in (server.SYSTEM_PROMPT, server.MEAL_PLAN_PROMPT):
+            self.assertIn('Write each title in the same language as the rest of the answer', p)
+
+    def test_meal_plan_dish_must_use_its_main(self):
+        # 2026-12-03 (#18): 메인 재료를 안 쓰는 요리는 쓰는 메인으로 옮기고, 하나도 안 쓰면 뺀다
+        req = server.validate_request(self.plan_request(days=7))
+        ing = lambda *names: [{'name': n, 'quantity': '1', 'pantryId': None} for n in names]
+        dishes = [self.dish(id='a', title='제육볶음', main='돼지고기', ingredients=ing('돼지고기 앞다리살', '양파')),
+                  self.dish(id='b', title='돼지고기 두부볶음', main='두부', ingredients=ing('돼지고기', '양파')),
+                  self.dish(id='c', title='감자라면', main='돼지고기', ingredients=ing('라면', '감자', '대파')),
+                  self.dish(id='d', title='두부조림', main='두부', ingredients=ing('두부', '간장'))]
+        out = server.validate_meal_plan({'dishes': dishes}, req)
+        self.assertEqual([(d['id'], d['main']) for d in out['dishes']], [('a', '돼지고기'), ('b', '돼지고기'), ('d', '두부')])
+        egg = server.validate_request(self.plan_request(mains=['달걀']))
+        out = server.validate_meal_plan({'dishes': [self.dish(main='달걀', title='계란말이', ingredients=ing('계란', '대파'))]}, egg)
+        self.assertEqual(len(out['dishes']), 1)
+        self.assertIn('A dish must really use its main as a key ingredient', server.MEAL_PLAN_PROMPT)
+
+    @patch.dict(os.environ, {'OPENROUTER_API_KEY': 'test-only-key', 'OPENROUTER_MODEL': 'test/model'})
+    def test_short_meal_plan_asks_once_more(self):
+        # 2026-12-03 (#18): AI가 요리를 1개만 주면 한 번 더 묻고 합친다(번호 겹치면 바꿈), 두 번째가 실패하면 첫 답
+        env = lambda dishes: io.BytesIO(json.dumps({'choices': [{'finish_reason': 'stop',
+                                                     'message': {'content': json.dumps({'dishes': dishes})}}]}).encode())
+        d = lambda i, t, m: {'id': i, 'title': t, 'main': m, 'reason': '좋아요', 'minutes': 20,
+                             'ingredients': [{'name': m, 'quantity': '200g', 'pantryId': None}]}
+        req = server.validate_request(self.plan_request(ingredients=[]))
+        with patch('server.urllib.request.urlopen', side_effect=[
+                env([d('d1', '제육볶음', '돼지고기')]),
+                env([d('d1', '두부조림', '두부'), d('d2', '제육볶음', '돼지고기'), d('d3', '돼지고기 김치찌개', '돼지고기')])]) as mock:
+            out = server.recommend(req)
+        self.assertEqual(mock.call_count, 2)
+        self.assertEqual([x['title'] for x in out['dishes']], ['제육볶음', '두부조림', '돼지고기 김치찌개'])
+        self.assertEqual(len({x['id'] for x in out['dishes']}), 3)
+        with patch('server.urllib.request.urlopen', side_effect=[env([d('d1', '제육볶음', '돼지고기')]),
+                urllib.error.HTTPError(server.UPSTREAM, 429, 'busy', {}, None)]):
+            self.assertEqual([x['title'] for x in server.recommend(req)['dishes']], ['제육볶음'])
+        four = [d(f'd{i}', t, '두부' if i % 2 else '돼지고기') for i, t in enumerate(['제육볶음', '두부조림', '돼지고기 김치찌개', '두부부침'])]
+        with patch('server.urllib.request.urlopen', side_effect=[env(four)]) as mock:
+            server.recommend(req)
+        self.assertEqual(mock.call_count, 1)
 
     @patch.dict(os.environ, {'OPENROUTER_API_KEY': 'test-only-key', 'OPENROUTER_MODEL': 'test/model'})
     def test_upstream_roundtrip(self):
@@ -155,6 +305,19 @@ class ServerTests(unittest.TestCase):
         for bad in ['달걀', ['x'] * 21, [''], ['x' * 101], [1]]:
             with self.subTest(bad=bad):
                 data = request(); data['avoidTitles'] = bad
+                with self.assertRaises(server.ApiError): server.validate_request(data)
+
+    def test_weekly_budget_is_validated_and_sent(self):
+        # 2026-12-02: 설문 예산이 '일주일 장보기 예산'으로 바뀜. 예전 APK의 한 끼 예산도 계속 받는다.
+        data = request(); data['survey']['budgetPerWeekKrw'] = 30000
+        normalized = server.validate_request(data)
+        self.assertEqual(normalized['survey']['budgetPerWeekKrw'], 30000)
+        self.assertIn('budgetPerWeekKrw', server.SYSTEM_PROMPT)
+        old = request(); old['survey']['budgetPerMealKrw'] = 8000
+        self.assertEqual(server.validate_request(old)['survey']['budgetPerMealKrw'], 8000)
+        for bad in [-1, 1000001, '3만', 1.5]:
+            with self.subTest(bad=bad):
+                data = request(); data['survey']['budgetPerWeekKrw'] = bad
                 with self.assertRaises(server.ApiError): server.validate_request(data)
 
     def test_variety_hints_from_recent_titles(self):
@@ -203,6 +366,33 @@ class ServerTests(unittest.TestCase):
         # 짧은 이름(4글자 미만)은 포함 관계로 보지 않는다: '달걀국'이 있어도 '애호박 달걀국'은 남는다
         kept = server.without_recent([r('애호박 달걀국')], ['달걀국'])
         self.assertEqual([x['title'] for x in kept], ['애호박 달걀국'])
+
+    def test_ingredient_list_titles(self):
+        # 2026-12-02: '라면 달걀 감자국'처럼 재료를 나열한 제목은 거른다(전부면 그대로)
+        ing = lambda names: [{'name': n} for n in names]
+        self.assertTrue(server.is_ingredient_list_title('라면 달걀 감자국', ing(['라면', '달걀', '감자'])))
+        self.assertTrue(server.is_ingredient_list_title('라면 표고버섯 돼지고기 국', ing(['라면', '표고버섯', '돼지고기'])))
+        self.assertFalse(server.is_ingredient_list_title('감자라면', ing(['라면', '감자'])))
+        self.assertFalse(server.is_ingredient_list_title('순한 돼지고기 김치찌개', ing(['돼지고기', '김치'])))
+        self.assertFalse(server.is_ingredient_list_title('달걀 라면', ing(['라면', '달걀'])))
+        r = lambda t, names: {'title': t, 'ingredients': ing(names)}
+        kept = server.without_listing_titles([r('라면 달걀 감자국', ['라면', '달걀', '감자']), r('감자라면', ['라면', '감자'])])
+        self.assertEqual([x['title'] for x in kept], ['감자라면'])
+        kept = server.without_listing_titles([r('라면 달걀 감자국', ['라면', '달걀', '감자'])])
+        self.assertEqual([x['title'] for x in kept], ['라면 달걀 감자국'])
+        self.assertIn('Naming:', server.SYSTEM_PROMPT)
+        self.assertIn('A natural, common dish matters more than variety', server.SYSTEM_PROMPT)
+
+    def test_owned_ingredient_sent_as_missing_is_linked(self):
+        # 2026-12-02 실제 확인: 가진 '라면'을 AI가 pantryId null(사야 할 재료)로 보냄
+        data = server.validate_request(request())
+        r = result()
+        r['recipes'][0]['ingredients'] = [
+            {'name': '달걀', 'quantity': '2개', 'pantryId': None},
+            {'name': '대파', 'quantity': '1대', 'pantryId': None}]
+        items = server.validate_recipes(r, data)['recipes'][0]['ingredients']
+        self.assertEqual(items[0]['pantryId'], 'egg')
+        self.assertIsNone(items[1]['pantryId'])
 
     def test_pack_sizes_and_pack_share(self):
         data = request(); data['packSizes'] = {'대파': '1kg', '양파': '1kg'}

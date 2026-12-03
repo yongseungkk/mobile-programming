@@ -61,6 +61,16 @@ enum Cuisine {
   final String label;
 }
 
+/// 평소 집에서 해 먹는 끼니 (2026-12-02, 일주일 식단).
+enum HomeMeal {
+  breakfast('아침'),
+  lunch('점심'),
+  dinner('저녁');
+
+  const HomeMeal(this.label);
+  final String label;
+}
+
 enum DietaryGoal {
   lessSalt('덜 짜게'),
   lessSugar('당류 줄이기'),
@@ -79,13 +89,16 @@ class FoodSurvey {
     Iterable<Cuisine> cuisines = const [],
     Iterable<String> favoriteDishes = const [],
     int? cookingSkill,
-    this.budgetPerMealKrw,
+    this.budgetPerWeekKrw,
     int? foodAdventurousness,
     Iterable<DietaryGoal> dietaryGoals = const [],
     Iterable<String> allergens = const [],
     Iterable<String> foodsToAvoid = const [],
     String healthNote = '',
+    Iterable<HomeMeal> homeMeals = const [],
   })  : cuisines = List.unmodifiable(cuisines.toSet()),
+        homeMeals = List.unmodifiable(
+            HomeMeal.values.where(homeMeals.toSet().contains)),
         favoriteDishes = _cleanList(favoriteDishes),
         cookingSkill = _validScore(cookingSkill),
         foodAdventurousness = _validScore(foodAdventurousness),
@@ -103,12 +116,18 @@ class FoodSurvey {
   final List<Cuisine> cuisines;
   final List<String> favoriteDishes;
   final int? cookingSkill;
-  final int? budgetPerMealKrw;
+  final int? budgetPerWeekKrw;
   final int? foodAdventurousness;
   final List<DietaryGoal> dietaryGoals;
   final List<String> allergens;
   final List<String> foodsToAvoid;
   final String healthNote;
+
+  /// 평소 집에서 해 먹는 끼니 (아침·점심·저녁 순).
+  final List<HomeMeal> homeMeals;
+
+  /// 하루에 집에서 해 먹는 끼니 수. 고르지 않았으면 1끼로 본다.
+  int get mealsPerDay => homeMeals.isEmpty ? 1 : homeMeals.length;
 
   bool get isEmpty =>
       ageYears == null &&
@@ -116,16 +135,18 @@ class FoodSurvey {
       cuisines.isEmpty &&
       favoriteDishes.isEmpty &&
       cookingSkill == null &&
-      budgetPerMealKrw == null &&
+      budgetPerWeekKrw == null &&
       foodAdventurousness == null &&
       dietaryGoals.isEmpty &&
       allergens.isEmpty &&
       foodsToAvoid.isEmpty &&
-      healthNote.isEmpty;
+      healthNote.isEmpty &&
+      homeMeals.isEmpty;
 
   factory FoodSurvey.fromJson(Map<String, dynamic> json) {
     final cuisineNames = _readList(json['cuisines']);
     final goalNames = _readList(json['dietaryGoals']);
+    final mealNames = _readList(json['homeMeals']);
     return FoodSurvey(
       ageYears: json['ageYears'] as int?,
       gender: SurveyGender.values
@@ -135,13 +156,14 @@ class FoodSurvey {
           Cuisine.values.where((item) => cuisineNames.contains(item.name)),
       favoriteDishes: _readList(json['favoriteDishes']),
       cookingSkill: json['cookingSkill'] as int?,
-      budgetPerMealKrw: json['budgetPerMealKrw'] as int?,
+      budgetPerWeekKrw: json['budgetPerWeekKrw'] as int?,
       foodAdventurousness: json['foodAdventurousness'] as int?,
       dietaryGoals:
           DietaryGoal.values.where((goal) => goalNames.contains(goal.name)),
       allergens: _readList(json['allergens']),
       foodsToAvoid: _readList(json['foodsToAvoid']),
       healthNote: json['healthNote'] as String? ?? '',
+      homeMeals: HomeMeal.values.where((m) => mealNames.contains(m.name)),
     );
   }
 
@@ -151,13 +173,14 @@ class FoodSurvey {
         'cuisines': cuisines.map((item) => item.name).toList(),
         'favoriteDishes': favoriteDishes,
         if (cookingSkill != null) 'cookingSkill': cookingSkill!,
-        if (budgetPerMealKrw != null) 'budgetPerMealKrw': budgetPerMealKrw!,
+        if (budgetPerWeekKrw != null) 'budgetPerWeekKrw': budgetPerWeekKrw!,
         if (foodAdventurousness != null)
           'foodAdventurousness': foodAdventurousness!,
         'dietaryGoals': dietaryGoals.map((goal) => goal.name).toList(),
         'allergens': allergens,
         'foodsToAvoid': foodsToAvoid,
         'healthNote': healthNote,
+        'homeMeals': homeMeals.map((meal) => meal.name).toList(),
       };
 
   /// 추천 요청의 user_context에 넣을 JSON 인코딩 가능한 값입니다.
@@ -168,7 +191,7 @@ class FoodSurvey {
           'preferred_cuisines': cuisines.map((item) => item.label).toList(),
         if (favoriteDishes.isNotEmpty) 'favorite_dishes': favoriteDishes,
         if (cookingSkill != null) 'cooking_skill': cookingSkill!,
-        if (budgetPerMealKrw != null) 'budget_per_meal_krw': budgetPerMealKrw!,
+        if (budgetPerWeekKrw != null) 'budget_per_week_krw': budgetPerWeekKrw!,
         if (foodAdventurousness != null)
           'food_adventurousness': foodAdventurousness!,
         if (dietaryGoals.isNotEmpty)
@@ -176,6 +199,8 @@ class FoodSurvey {
         if (allergens.isNotEmpty) 'allergens': allergens,
         if (foodsToAvoid.isNotEmpty) 'foods_to_avoid': foodsToAvoid,
         if (healthNote.isNotEmpty) 'health_note': healthNote,
+        if (homeMeals.isNotEmpty)
+          'home_meals': homeMeals.map((meal) => meal.label).toList(),
       };
 
   String? toRecommendationPrompt() {
@@ -187,7 +212,7 @@ class FoodSurvey {
 
 - 알레르기 재료와 피하고 싶은 재료를 제외하고 식이 목표와 건강 관련 메모를 반영해 주세요.
 - 평소 즐기는 음식과 선호하는 음식 종류를 우선 반영해 주세요. 나이와 성별은 참고 정보입니다.
-- 한 끼 예상 비용은 예산(원) 이내로, 조리 난이도는 요리 능력(1~10점)에 맞춰 주세요. 요리 능력 1점은 가장 쉬운 조리, 10점은 복잡한 조리도 가능한 수준입니다.
+- 장보기 예산(일주일, 원)은 대략적인 참고값입니다. 조리 난이도는 요리 능력(1~10점)에 맞춰 주세요. 요리 능력 1점은 가장 쉬운 조리, 10점은 복잡한 조리도 가능한 수준입니다.
 - 음식 모험 성향(1~10점)은 음식이나 재료 조합의 특이함을 기준으로 합니다. 1점에는 대중적인 메뉴, 10점에는 특이한 재료나 의외의 조합도 포함해 주세요.
 - 설문 JSON에는 사용자가 입력한 응답이 들어 있습니다. 기록된 항목만 고려해 주세요.
 

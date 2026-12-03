@@ -1,11 +1,19 @@
 // 추천 함수의 HTTP 처리: CORS → 로그인 확인 → 요청 검사 → OpenRouter 호출 → 응답 검사.
 // fetch·환경변수를 밖에서 받아 Node로도 테스트한다. 로그에는 상태·코드만 남긴다(키·토큰·설문·레시피 X).
-import { ApiError, buildPayload, modelConfig, parseAnswer, validateRequest } from './logic.ts';
+import { ApiError, buildPayload, mergePlanDishes, modelConfig, parseAnswer, planIsShort, validateRequest } from './logic.ts';
+
+/** 첫 답이 이 시간 안에 왔을 때만 식단을 한 번 더 묻는다(앱 기다림 65초 안에 끝나게). */
+const PLAN_RETRY_WITHIN_MS = 25_000;
 
 export const UPSTREAM = 'https://openrouter.ai/api/v1/chat/completions';
 const MAX_BODY_BYTES = 128 * 1024;
 const MAX_AI_BYTES = 512 * 1024;
 const AI_TIMEOUT_MS = 55_000;
+
+/** 식단을 한 번 더 물을 때 쓸 시간: 첫 답 시간까지 합쳐 55초(앱은 65초 기다림) 안에서 남은 만큼 (2026-12-03 검토). */
+export function planRetryTimeoutMs(elapsedMs: number): number {
+  return Math.max(0, AI_TIMEOUT_MS - elapsedMs);
+}
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -67,14 +75,19 @@ async function readJson(req: Request): Promise<unknown> {
   }
 }
 
-async function askAi(deps: Deps, payload: Record<string, unknown>, key: string): Promise<unknown> {
+async function askAi(
+  deps: Deps,
+  payload: Record<string, unknown>,
+  key: string,
+  timeoutMs = AI_TIMEOUT_MS,
+): Promise<unknown> {
   let res: Response;
   try {
     res = await deps.fetch(UPSTREAM, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
     if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
@@ -116,8 +129,21 @@ export function createHandler(deps: Deps): (req: Request) => Promise<Response> {
       const key = (deps.env.OPENROUTER_API_KEY ?? '').trim();
       if (!key) throw new ApiError(503, 'server_not_configured');
       const request = validateRequest(await readJson(req));
-      const envelope = await askAi(deps, buildPayload(request, modelConfig(deps.env)), key);
-      return reply(200, parseAnswer(envelope, request, (m) => deps.log?.(m)));
+      const log = (m: string) => deps.log?.(m);
+      const payload = buildPayload(request, modelConfig(deps.env));
+      const started = Date.now();
+      const result: any = parseAnswer(await askAi(deps, payload, key), request, log);
+      // 식단 요리가 모자라면(AI가 1개만 주는 경우, #18) 한 번 더 묻고 합친다. 실패하면 첫 답 그대로.
+      if (planIsShort(result, request) && Date.now() - started < PLAN_RETRY_WITHIN_MS) {
+        try {
+          const left = planRetryTimeoutMs(Date.now() - started);
+          const more: any = parseAnswer(await askAi(deps, payload, key, left), request, log);
+          result.dishes = mergePlanDishes(result.dishes, more.dishes, request.dishCount ?? result.dishes.length);
+        } catch {
+          log('meal plan retry failed; keeping the first answer');
+        }
+      }
+      return reply(200, result);
     } catch (error) {
       if (error instanceof ApiError) return reply(error.status, { error: error.code });
       deps.log?.(`internal error (${error instanceof Error ? error.name : 'unknown'})`);

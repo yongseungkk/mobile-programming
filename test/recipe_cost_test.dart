@@ -1,11 +1,11 @@
 import 'package:cooking/features/recommendation/recommendation.dart';
-import 'package:cooking/features/recommendation/ui/recipe_cost_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';
 
 /// 부족한 재료 예상 금액 (도원 추가, 2026-11-30)
+/// 2026-12-02부터 화면에는 금액을 보여 주지 않는다. 계산·가격표 코드는 남아 있다(식단 장보기에서
+/// 기본 양념 판단 isStaple을 쓸 예정, 안 쓰게 되면 마무리 때 정리).
 void main() {
   Recipe recipeWith(List<RecipeIngredient> missing) => Recipe(
     id: 'r',
@@ -125,23 +125,5 @@ void main() {
     );
     expect((request.toJson()['packSizes'] as Map)['양파'], '1kg');
   });
-
-  testWidgets('카드에 금액·예산·남는 재료·가격 없는 재료를 보여 준다', (tester) async {
-    final cost = estimateCost(
-      recipeWith(const [
-        RecipeIngredient(name: '대파', quantity: '1/4대', packShare: 0.25),
-        RecipeIngredient(name: '두부', quantity: '1모', packShare: 1),
-      ]),
-    );
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Material(child: RecipeCostView(cost: cost, budget: 500)),
-      ),
-    );
-    expect(find.text('장보기 약 2,590~2,740원'), findsOneWidget);
-    expect(find.text('이번 한 끼 몫 약 650~690원'), findsOneWidget);
-    expect(find.text('한 끼 예산 500원을 넘어요.'), findsOneWidget);
-    expect(find.text('남는 재료: 대파 1kg 중 약 75%'), findsOneWidget);
-    expect(find.text('가격 정보 없음: 두부'), findsOneWidget);
-  });
+  // 카드 금액 표시 테스트는 2026-12-02 금액 표시를 빼면서 지웠다(test/weekly_budget_test.dart가 안 보이는지 확인).
 }

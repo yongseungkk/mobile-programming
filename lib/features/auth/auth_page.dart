@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/app_theme.dart';
 import '../../core/failures.dart';
 import '../../core/text_limits.dart';
 import '../../core/validators.dart';
 import 'auth_repository.dart';
+import 'login_id.dart';
 import 'package:cooking/l10n/l10n.dart';
+
+/// "아이디 기억하기"로 남겨 둔 아이디(기기 저장, 2026-12-02). 비밀번호는 저장하지 않는다.
+const rememberedLoginIdKey = 'auth.remembered_id';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key, required this.repository});
@@ -25,6 +30,39 @@ class _AuthPageState extends State<AuthPage> {
   String? _error;
   String? _confirmationEmail;
   String? _notice;
+  bool _rememberId = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRememberedId();
+  }
+
+  Future<void> _loadRememberedId() async {
+    try {
+      final id = await SharedPreferencesAsync().getString(rememberedLoginIdKey);
+      if (id == null || id.isEmpty || !mounted) return;
+      setState(() {
+        _rememberId = true;
+        if (_email.text.isEmpty) _email.text = id;
+      });
+    } catch (_) {
+      // 못 불러와도 로그인은 그대로 할 수 있다.
+    }
+  }
+
+  /// 로그인·가입에 성공했을 때 아이디 기억하기 설정대로 저장하거나 지운다.
+  Future<void> _saveRememberedId(String input) async {
+    try {
+      final preferences = SharedPreferencesAsync();
+      if (_rememberId) {
+        await preferences.setString(rememberedLoginIdKey, input.trim());
+      } else {
+        await preferences.remove(rememberedLoginIdKey);
+      }
+    } catch (_) {}
+  }
+
   @override
   void dispose() {
     _email.dispose();
@@ -42,30 +80,43 @@ class _AuthPageState extends State<AuthPage> {
       _error = null;
       _notice = null;
     });
+    // 아이디로 적었으면 내부 이메일(<아이디>@cooking.demo)로 바꿔 보낸다.
+    final input = _email.text;
+    final usingId = !input.contains('@');
+    final email = loginIdToEmail(input) ?? input;
     try {
       if (_signup) {
         final signedIn = await widget.repository.signUp(
-          email: _email.text,
+          email: email,
           password: _password.text,
           displayName: _name.text,
         );
-        if (mounted && !signedIn) {
+        if (signedIn) {
+          await _saveRememberedId(input);
+        } else if (mounted && usingId) {
+          // 아이디 계정은 실제 메일이 없어서 확인 메일을 받을 수 없다.
+          setState(() => _error = tr.authIdNeedsNoConfirm);
+        } else if (mounted) {
           setState(() {
-            _confirmationEmail = _email.text.trim();
+            _confirmationEmail = email.trim();
           });
           _password.clear();
           _confirm.clear();
         }
       } else {
         await widget.repository.signIn(
-          email: _email.text,
+          email: email,
           password: _password.text,
         );
+        await _saveRememberedId(input);
       }
     } catch (error) {
       if (mounted) {
+        final message = failureMessage(error);
         setState(() {
-          _error = failureMessage(error);
+          _error = _signup && usingId && message == tr.errUserExists
+              ? tr.authIdTaken
+              : message;
         });
       }
     } finally {
@@ -232,15 +283,20 @@ class _AuthPageState extends State<AuthPage> {
                     key: const Key('email'),
                     controller: _email,
                     enabled: !_busy,
-                    validator: Validators.email,
-                    keyboardType: TextInputType.emailAddress,
+                    // 아이디(또는 기존 이메일). 2026-12-02 아이디 가입으로 바꿈.
+                    validator: validateLoginId,
+                    keyboardType: TextInputType.visiblePassword,
                     textInputAction: TextInputAction.next,
                     autocorrect: false,
-                    autofillHints: const [AutofillHints.email],
+                    enableSuggestions: false,
+                    autofillHints: const [AutofillHints.username],
                     decoration: InputDecoration(
-                      labelText: tr.fieldEmail,
-                      hintText: 'you@example.com',
-                      prefixIcon: Icon(Icons.mail_outline),
+                      labelText: tr.fieldLoginId,
+                      helperText: tr.authLoginIdHint,
+                      // 좁은 화면에서 안내가 잘리지 않게 (2026-12-02 웹 확인).
+                      helperMaxLines: 3,
+                      errorMaxLines: 3,
+                      prefixIcon: Icon(Icons.person_outline),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -267,6 +323,8 @@ class _AuthPageState extends State<AuthPage> {
                     decoration: InputDecoration(
                       labelText: tr.fieldPassword,
                       helperText: _signup ? tr.authPasswordHelper : null,
+                      helperMaxLines: 3,
+                      errorMaxLines: 3,
                       prefixIcon: const Icon(Icons.lock_outline),
                       suffixIcon: IconButton(
                         onPressed: _busy
@@ -304,7 +362,29 @@ class _AuthPageState extends State<AuthPage> {
                         prefixIcon: Icon(Icons.lock_outline),
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    Text(
+                      tr.authPasswordNoRecovery,
+                      style: const TextStyle(
+                        color: Color(0xFFB4532A),
+                        fontWeight: FontWeight.w600,
+                        height: 1.5,
+                      ),
+                    ),
                   ],
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Checkbox(
+                        key: const Key('remember-id'),
+                        value: _rememberId,
+                        onChanged: _busy
+                            ? null
+                            : (v) => setState(() => _rememberId = v ?? false),
+                      ),
+                      Flexible(child: Text(tr.authRememberId)),
+                    ],
+                  ),
                   if (_error != null) ...[
                     const SizedBox(height: 20),
                     NoticeBox(_error!, error: true),

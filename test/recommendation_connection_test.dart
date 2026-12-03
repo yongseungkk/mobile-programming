@@ -75,7 +75,7 @@ void main() {
           ageYears: 22,
           gender: SurveyGender.female,
           favoriteDishes: const ['제육볶음', '마라탕'],
-          budgetPerMealKrw: 8000,
+          budgetPerWeekKrw: 30000,
           foodAdventurousness: 7,
           healthNote: '매운 음식은 속이 불편해요.',
         ),
@@ -84,7 +84,7 @@ void main() {
       expect(json['ageYears'], 22);
       expect(json['gender'], '여성');
       expect(json['favoriteDishes'], ['제육볶음', '마라탕']);
-      expect(json['budgetPerMealKrw'], 8000);
+      expect(json['budgetPerWeekKrw'], 30000);
       expect(json['adventurousness'], 7);
       expect(json['healthNote'], '매운 음식은 속이 불편해요.');
       // 저장했다 다시 읽어도 같다.
@@ -99,7 +99,7 @@ void main() {
         'ageYears',
         'gender',
         'favoriteDishes',
-        'budgetPerMealKrw',
+        'budgetPerWeekKrw',
         'adventurousness',
         'healthNote',
       ]) {
@@ -111,9 +111,9 @@ void main() {
 
     test('서버 한도를 넘는 값은 보내지 않거나 잘라서 보낸다', () {
       final survey = toCookingSurvey(
-        FoodSurvey(budgetPerMealKrw: 2000000, healthNote: '가' * 600),
+        FoodSurvey(budgetPerWeekKrw: 2000000, healthNote: '가' * 600),
       );
-      expect(survey.budgetPerMealKrw, isNull);
+      expect(survey.budgetPerWeekKrw, isNull);
       expect(survey.healthNote.length, CookingSurvey.maxHealthNoteLength);
     });
 
@@ -184,14 +184,14 @@ void main() {
     // 재료를 하나 더 체크하고 돌아오면 추천 탭이 새 입력으로 다시 불러온다.
     await tester.tap(find.text('식재료'));
     await settleWithRealAsync(tester);
-    // 분류 제목이 생겨 목록이 길어졌으니 당근까지 내려간다.
+    // 분류 제목이 생겨 목록이 길어졌으니 후추까지 내려간다.
     await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('default:당근')),
+      find.byKey(const ValueKey('default:후추')),
       200,
       // 탭마다 스크롤 영역이 있으니 지금 보이는 식재료 탭 것을 쓴다.
       scrollable: find.byType(Scrollable).hitTestable().first,
     );
-    await tester.tap(find.byKey(const ValueKey('default:당근')));
+    await tester.tap(find.byKey(const ValueKey('default:후추')));
     await settleWithRealAsync(tester);
     await tester.tap(find.text('메뉴 추천'));
     await settleWithRealAsync(tester);

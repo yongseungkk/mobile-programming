@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'data/context_repository.dart';
-import 'data/price_table.dart';
 import 'data/recommendation_history.dart';
 import 'data/recommendation_service.dart';
 import 'models/cooking_context.dart';
@@ -119,7 +118,6 @@ class RecommendationController extends ChangeNotifier {
       note: _lastNote,
       language: appLocale.value.languageCode,
       avoidTitles: List.unmodifiable(recentTitles),
-      packSizes: packSizes,
     );
     phase = RecommendationPhase.requesting;
     recipes = [];

@@ -156,7 +156,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Share simple dishes made from what\'s in your fridge,\nand the first plate you got just right.';
 
   @override
-  String get errInvalidCredentials => 'Please check your email or password.';
+  String get errInvalidCredentials =>
+      'Please check your ID (or email) and password.';
 
   @override
   String get errEmailNotConfirmed =>
@@ -494,6 +495,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Answer only what you want. Saved answers are used when you ask for meal ideas.';
 
   @override
+  String get surveyRequiredIntro =>
+      'Meal ideas use this survey, so please save it once to start. Answer at least one question, then save.';
+
+  @override
   String get surveyBasics => 'Basic info';
 
   @override
@@ -535,16 +540,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surveyBudgetSection => 'Budget and cooking';
 
   @override
-  String get surveyBudget => 'Budget per meal';
+  String get surveyBudget => 'Weekly grocery budget';
 
   @override
-  String get surveyBudgetHint => 'e.g. 8000';
+  String get surveyHomeMeals => 'Meals you usually cook at home (choose any)';
+
+  @override
+  String get surveyBudgetHint => 'e.g. 30000';
 
   @override
   String get surveyBudgetSuffix => 'KRW';
 
   @override
-  String get surveyBudgetHelper => 'The most you can spend on one meal.';
+  String get surveyBudgetHelper =>
+      'About how much you plan to spend on groceries this week. Used as a guide for the weekly meal plan.';
 
   @override
   String get surveySkill => 'Cooking skill';
@@ -744,7 +753,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recErrRate =>
-      'Too many requests right now. Wait a little and try again.';
+      'Lots of people are using this right now. Please try again in a moment.';
 
   @override
   String get recErrRequest => 'Please check the request or the API settings.';
@@ -1086,66 +1095,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recAllOwned => 'You have every ingredient · check the amounts';
 
   @override
-  String costBuy(String low, String high) {
-    return 'Shopping: about ₩$low–$high';
-  }
-
-  @override
-  String costMeal(String low, String high) {
-    return 'This meal\'s share: about ₩$low–$high';
-  }
-
-  @override
-  String costUnknownShare(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ingredients with unknown amounts are',
-      one: '1 ingredient with an unknown amount is',
-    );
-    return '$_temp0 left out of the meal share.';
-  }
-
-  @override
-  String costStaples(String list) {
-    return 'Pantry basics are assumed on hand and left out: $list';
-  }
-
-  @override
-  String costUnpriced(String list) {
-    return 'No price info: $list';
-  }
-
-  @override
-  String costLeftovers(String list) {
-    return 'Left over: $list';
-  }
-
-  @override
-  String costLeftoverItem(String name, String pack, int percent) {
-    return '$name about $percent% of $pack';
-  }
-
-  @override
-  String costWithinBudget(String budget) {
-    return 'Within your ₩$budget meal budget.';
-  }
-
-  @override
-  String costMaybeOverBudget(String budget) {
-    return 'May go over your ₩$budget meal budget.';
-  }
-
-  @override
-  String costOverBudget(String budget) {
-    return 'Over your ₩$budget meal budget.';
-  }
-
-  @override
-  String get costSource =>
-      'Missing ingredients only · KAMIS retail prices (2026-11-27), traditional market to supermarket';
-
-  @override
   String get recViewRecipe => 'View recipe →';
 
   @override
@@ -1378,4 +1327,232 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ingCategoryChanged => 'Category changed and saved.';
+
+  @override
+  String get fieldLoginId => 'ID';
+
+  @override
+  String get authLoginIdHint =>
+      '4–20 lowercase letters, digits or _ (email also works)';
+
+  @override
+  String get validateIdRequired => 'Please enter your ID.';
+
+  @override
+  String get validateIdInvalid =>
+      'IDs use 4–20 lowercase letters, digits or _.';
+
+  @override
+  String get authIdTaken =>
+      'This ID is already taken. Please choose another one.';
+
+  @override
+  String get authIdNeedsNoConfirm =>
+      'ID sign-up needs email confirmation turned off on the server. Please tell the team.';
+
+  @override
+  String get authRememberId => 'Remember my ID';
+
+  @override
+  String get authPasswordNoRecovery =>
+      'A forgotten password can\'t be recovered. If you forget it, sign up with a new ID.';
+
+  @override
+  String get planModeOneMeal => 'Today';
+
+  @override
+  String get planModeWeek => 'This week';
+
+  @override
+  String get planDaysTitle => 'How many days will you cook this week?';
+
+  @override
+  String planDaysValue(int days) {
+    return '$days d';
+  }
+
+  @override
+  String planMealsThisWeek(int meals) {
+    return '$meals home meals this week';
+  }
+
+  @override
+  String planBudget(String amount) {
+    return 'Grocery budget this week: ₩$amount (guide only)';
+  }
+
+  @override
+  String get planMainsTitle => 'Pick the main ingredients to buy this week';
+
+  @override
+  String get planMainsHelp =>
+      'We suggest dishes for what you pick. Extras like onion are added to the shopping list later.';
+
+  @override
+  String get planInFridge => 'In your fridge';
+
+  @override
+  String get planCustomHint => 'Another main ingredient';
+
+  @override
+  String get planAdd => 'Add';
+
+  @override
+  String get planRequest => 'Suggest dishes';
+
+  @override
+  String get planRequesting => 'Planning your week';
+
+  @override
+  String get planChooseTitle => 'Choose the dishes to cook';
+
+  @override
+  String planSummary(int dishes, int meals) {
+    return '$dishes dishes chosen · $meals home meals this week';
+  }
+
+  @override
+  String planToBuy(String items) {
+    return 'To buy: $items';
+  }
+
+  @override
+  String get planNothingToBuy => 'Nothing to buy';
+
+  @override
+  String get planDemoNote => 'Sample plan (demo mode)';
+
+  @override
+  String get planReselect => 'Pick again';
+
+  @override
+  String get planGroupMeat => 'Meat';
+
+  @override
+  String get planGroupSeafood => 'Seafood';
+
+  @override
+  String get planGroupEggBean => 'Eggs & tofu';
+
+  @override
+  String get planGroupConvenience => 'Quick';
+
+  @override
+  String get planGroupNoodle => 'Noodles & rice cakes';
+
+  @override
+  String get planGroupVegetable => 'Vegetables';
+
+  @override
+  String get planEmpty => 'No dishes found. Try other main ingredients.';
+
+  @override
+  String recRetryIn(int seconds) {
+    return 'Try again in ${seconds}s';
+  }
+
+  @override
+  String get planShoppingOpen => 'View shopping list';
+
+  @override
+  String get planShoppingTitle => 'Shopping list';
+
+  @override
+  String get planShoppingHelp =>
+      'After shopping, check what you actually bought and tap [Put in fridge].';
+
+  @override
+  String get planAtHome => 'Have it';
+
+  @override
+  String get planAtHomeSection => 'Marked as at home';
+
+  @override
+  String get planUndo => 'Undo';
+
+  @override
+  String planStaplesNote(String items) {
+    return 'Basic seasonings ($items) are assumed to be at home.';
+  }
+
+  @override
+  String get planCustomBoughtHint => 'Something else you bought';
+
+  @override
+  String planPutInFridge(int count) {
+    return 'Put in fridge ($count)';
+  }
+
+  @override
+  String planPutDone(int added, int checked) {
+    return 'Added $added and checked $checked in your fridge.';
+  }
+
+  @override
+  String get planBackToDishes => 'Back to dishes';
+
+  @override
+  String get planShoppingEmpty =>
+      'Nothing to buy. You can cook with what you have.';
+
+  @override
+  String get planRecipe => 'View recipe';
+
+  @override
+  String get planRecipeNone =>
+      'Couldn\'t make a recipe for this dish. Please pick another.';
+
+  @override
+  String get cookedButton => 'I cooked this today';
+
+  @override
+  String get cookedDone => 'Saved to My dishes';
+
+  @override
+  String get cookedSaveError => 'Couldn\'t save. Please tap again.';
+
+  @override
+  String get cookedListTitle => 'My dishes';
+
+  @override
+  String get cookedSearchHint => 'Search by dish name';
+
+  @override
+  String get cookedEmpty =>
+      'No dishes yet. Tap [I cooked this today] under a recipe.';
+
+  @override
+  String get cookedNoMatch => 'No matching dishes.';
+
+  @override
+  String cookedOn(String date) {
+    return 'Cooked on $date';
+  }
+
+  @override
+  String shareTitle(String title) {
+    return 'Cooked today: $title';
+  }
+
+  @override
+  String get shareAsk => 'Share it with the community?';
+
+  @override
+  String get shareAskBody =>
+      'We\'ll fill in the title, ingredients and steps. You can pick a photo on the post screen.';
+
+  @override
+  String get shareYes => 'Share';
+
+  @override
+  String get shareLater => 'Later';
+
+  @override
+  String get shareIngredients => '[Ingredients]';
+
+  @override
+  String get shareSteps => '[How to cook]';
+
+  @override
+  String get cookedShared => 'Shared to the community';
 }

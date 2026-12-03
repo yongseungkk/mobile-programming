@@ -1,7 +1,7 @@
 // 실행: node --test "supabase/functions/recommendations/*.test.ts"
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHandler } from './handler.ts';
+import { createHandler, planRetryTimeoutMs } from './handler.ts';
 
 const URL_ = 'https://proj.supabase.co/functions/v1/recommendations';
 const ENV = {
@@ -29,7 +29,7 @@ const RECIPE = {
 
 type Call = { url: string; init: RequestInit };
 
-function fakeFetch(opts: { auth?: number | 'throw'; ai?: number | 'throw' | 'timeout'; aiBody?: unknown } = {}) {
+function fakeFetch(opts: { auth?: number | 'throw'; ai?: number | 'throw' | 'timeout'; aiBody?: unknown; aiBodies?: unknown[]; aiStatuses?: number[] } = {}) {
   const calls: Call[] = [];
   const fn = async (input: any, init: RequestInit = {}) => {
     const url = String(input);
@@ -40,8 +40,8 @@ function fakeFetch(opts: { auth?: number | 'throw'; ai?: number | 'throw' | 'tim
     }
     if (opts.ai === 'throw') throw new TypeError('network');
     if (opts.ai === 'timeout') throw new DOMException('timed out', 'TimeoutError');
-    const envelope = opts.aiBody ?? { choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ recipes: [RECIPE] }) } }] };
-    return new Response(JSON.stringify(envelope), { status: opts.ai ?? 200 });
+    const envelope = opts.aiBodies?.shift() ?? opts.aiBody ?? { choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ recipes: [RECIPE] }) } }] };
+    return new Response(JSON.stringify(envelope), { status: opts.aiStatuses?.shift() ?? opts.ai ?? 200 });
   };
   return { fn: fn as typeof fetch, calls };
 }
@@ -156,4 +156,49 @@ test('bad bodies are rejected before calling OpenRouter', async () => {
   assert.equal(invalid.res.status, 400);
   assert.deepEqual(invalid.json, { error: 'invalid_request' });
   for (const r of [notJson, big, broken, invalid]) assert.ok(r.calls.every((c) => !c.url.includes('openrouter')));
+});
+
+// ---- 식단 요리가 모자라면 한 번 더 묻기 (2026-12-03, #18: AI가 요리를 1개만 주는 경우) ----
+function planBody(): any {
+  return { ...body(), ingredients: [], mode: 'meal_plan', mains: ['돼지고기', '두부'], days: 4, mealsPerWeek: 4 };
+}
+function planDish(id: string, title: string, main: string): any {
+  return { id, title, main, reason: '좋아요', minutes: 20, ingredients: [{ name: main, quantity: '200g', pantryId: null }] };
+}
+function planEnvelope(dishes: unknown[]): any {
+  return { choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ dishes }) } }] };
+}
+
+test('short meal plan asks once more and merges new dishes (ids made unique)', async () => {
+  const f = fakeFetch({ aiBodies: [
+    planEnvelope([planDish('d1', '제육볶음', '돼지고기')]),
+    planEnvelope([planDish('d1', '두부조림', '두부'), planDish('d2', '제육볶음', '돼지고기'), planDish('d3', '돼지고기 김치찌개', '돼지고기')]),
+  ] });
+  const { res, json, calls } = await run(post(planBody()), f);
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 3); // 로그인 확인 1 + AI 2
+  assert.deepEqual(json.dishes.map((d: any) => d.title), ['제육볶음', '두부조림', '돼지고기 김치찌개']);
+  assert.equal(new Set(json.dishes.map((d: any) => d.id)).size, 3);
+});
+
+test('short meal plan keeps the first answer when the second ask fails', async () => {
+  const f = fakeFetch({ aiBodies: [planEnvelope([planDish('d1', '제육볶음', '돼지고기')])], aiStatuses: [200, 429] });
+  const { res, json, calls } = await run(post(planBody()), f);
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 3);
+  assert.deepEqual(json.dishes.map((d: any) => d.title), ['제육볶음']);
+});
+
+test('enough dishes or one-meal recipes do not ask again', async () => {
+  const four = ['제육볶음', '두부조림', '돼지고기 김치찌개', '두부부침'].map((t, i) => planDish(`d${i}`, t, i % 2 ? '두부' : '돼지고기'));
+  const plan = await run(post(planBody()), fakeFetch({ aiBodies: [planEnvelope(four)] }));
+  assert.equal(plan.calls.length, 2);
+  const one = await run(post(body()));
+  assert.equal(one.calls.length, 2);
+});
+
+test('plan retry only gets the time left in the 55s budget (app waits 65s)', () => {
+  assert.equal(planRetryTimeoutMs(5_000), 50_000);
+  assert.equal(planRetryTimeoutMs(24_000), 31_000);
+  assert.equal(planRetryTimeoutMs(60_000), 0);
 });

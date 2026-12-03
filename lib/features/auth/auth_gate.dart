@@ -13,11 +13,15 @@ class AuthGate extends StatefulWidget {
     required this.postRepository,
     this.initialTab = HomeTab.ingredients,
     this.userDataRemote,
+    this.askSurveyOnFirstLogin = false,
   });
   final AuthRepository authRepository;
   final PostRepository postRepository;
   final HomeTab initialTab;
   final UserDataRemote? userDataRemote;
+
+  /// 첫 로그인 설문 띄우기(HomeShell로 넘김).
+  final bool askSurveyOnFirstLogin;
   @override
   State<AuthGate> createState() => _AuthGateState();
 }
@@ -75,6 +79,7 @@ class _AuthGateState extends State<AuthGate> {
       postRepository: widget.postRepository,
       initialTab: widget.initialTab,
       userDataRemote: widget.userDataRemote,
+      askSurveyOnFirstLogin: widget.askSurveyOnFirstLogin,
     );
   }
 }
@@ -87,12 +92,14 @@ class _SignedInStack extends StatefulWidget {
     required this.postRepository,
     required this.initialTab,
     this.userDataRemote,
+    this.askSurveyOnFirstLogin = false,
   });
   final AppUser user;
   final AuthRepository authRepository;
   final PostRepository postRepository;
   final HomeTab initialTab;
   final UserDataRemote? userDataRemote;
+  final bool askSurveyOnFirstLogin;
   @override
   State<_SignedInStack> createState() => _SignedInStackState();
 }
@@ -113,6 +120,7 @@ class _SignedInStackState extends State<_SignedInStack> {
           postRepository: widget.postRepository,
           initialTab: widget.initialTab,
           userDataRemote: widget.userDataRemote,
+          askSurveyOnFirstLogin: widget.askSurveyOnFirstLogin,
         ),
       ),
     ),

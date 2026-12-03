@@ -63,6 +63,8 @@ class _BootstrapState extends State<_Bootstrap> {
           postRepository: SupabasePostRepository(client),
           // 식재료·마이페이지·최근 추천 메뉴를 계정별로 서버에도 저장한다(기기 간 연동).
           userDataRemote: SupabaseUserDataRemote(client),
+          // 가입 후 첫 로그인 때 설문을 바로 띄운다(2026-12-02).
+          askSurveyOnFirstLogin: true,
         );
       }
       return MaterialApp(

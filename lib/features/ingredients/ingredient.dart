@@ -1,5 +1,7 @@
 /// 항목을 추가하려면 이 목록만 수정하면 돼. 기존 사용자의 목록에도 반영돼.
-const defaultIngredientNames = ['소금', '당근', '설탕', '무'];
+/// 새 계정에 체크 해제 상태로 넣는 기본 재료. 거의 모든 집에 있는 양념만 둔다
+/// (2026-12-02 도원 결정: 당근·무 대신 간장·식용유·후추).
+const defaultIngredientNames = ['소금', '설탕', '간장', '식용유', '후추'];
 
 String ingredientKey(String name) => name
     .replaceAll(

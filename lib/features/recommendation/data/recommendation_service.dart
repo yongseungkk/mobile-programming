@@ -48,9 +48,18 @@ class HttpRecommendationService implements RecommendationService {
   @override
   bool get isDemo => false;
   @override
-  Future<List<Recipe>> recommend(RecommendationRequest request) async {
+  Future<List<Recipe>> recommend(RecommendationRequest request) => _guard(
+    () async => parseRecipes(await _post(request.toJson()), request),
+  );
+
+  /// 같은 추천 서버에 JSON을 보내고 응답 JSON을 돌려준다. 오류는 [recommend]와 같은
+  /// [RecommendationFailure]로 바꾼다. 일주일 식단(mode: meal_plan)이 쓴다 (도원 추가, 2026-12-02).
+  Future<Map<String, dynamic>> postJson(Map<String, dynamic> body) =>
+      _guard(() => _post(body));
+
+  Future<T> _guard<T>(Future<T> Function() run) async {
     try {
-      return await _send(request).timeout(timeout);
+      return await run().timeout(timeout);
     } on TimeoutException {
       throw RecommendationFailure(
         RecommendationFailureKind.timeout,
@@ -74,7 +83,7 @@ class HttpRecommendationService implements RecommendationService {
     }
   }
 
-  Future<List<Recipe>> _send(RecommendationRequest request) async {
+  Future<Map<String, dynamic>> _post(Map<String, dynamic> body) async {
     final token = await getAccessToken?.call();
     final response = await _client.post(
       endpoint,
@@ -82,7 +91,7 @@ class HttpRecommendationService implements RecommendationService {
         'Content-Type': 'application/json; charset=utf-8',
         if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
       },
-      body: jsonEncode(request.toJson()),
+      body: jsonEncode(body),
     );
     String? errorCode;
     if (response.statusCode != 200 && response.bodyBytes.length < 4096) {
@@ -153,10 +162,7 @@ class HttpRecommendationService implements RecommendationService {
     if (response.bodyBytes.length > 512 * 1024) {
       throw const FormatException('Response too large');
     }
-    return parseRecipes(
-      jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
-      request,
-    );
+    return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
   }
 
   @override

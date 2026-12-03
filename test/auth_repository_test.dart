@@ -73,7 +73,7 @@ void main() {
           isA<AppFailure>().having(
             (e) => e.message,
             'message',
-            '이메일 또는 비밀번호를 확인해 주세요.',
+            '아이디(또는 이메일)와 비밀번호를 확인해 주세요.',
           ),
         ),
       );

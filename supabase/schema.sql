@@ -200,7 +200,7 @@ begin;
 
 create table if not exists public.user_app_data (
   user_id uuid not null references auth.users (id) on delete cascade,
-  kind text not null check (kind in ('ingredients', 'my_page', 'recent_recipes')),
+  kind text not null check (kind in ('ingredients', 'my_page', 'recent_recipes', 'meal_plans', 'cooked_dishes')),
   data jsonb not null check (pg_column_size(data) <= 204800),
   updated_at timestamptz not null default now(),
   primary key (user_id, kind)

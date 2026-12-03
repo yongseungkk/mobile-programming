@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/failures.dart';
 import '../../l10n/l10n.dart';
 import '../auth/auth_repository.dart';
+import '../auth/login_id.dart';
 
 /// 설정 화면. 마이페이지 오른쪽 위 설정 버튼으로 연다.
 /// - 언어: 한국어 / English
@@ -91,7 +92,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ListTile(
             leading: const Icon(Icons.person_outline),
             title: Text(tr.settingsSignedInAs(widget.user.displayName)),
-            subtitle: Text(widget.user.email),
+            subtitle: Text(displayLoginId(widget.user.email)),
           ),
           ListTile(
             key: const Key('settings-logout'),

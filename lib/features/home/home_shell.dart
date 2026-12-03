@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../integration/team_context_mapper.dart';
+import '../../integration/fridge_adder.dart';
 import '../../integration/team_recommendation_tab.dart';
 import '../../l10n/l10n.dart';
+import '../cooked/cooked.dart';
 import '../auth/auth_repository.dart';
 import '../community/community_page.dart';
 import '../community/post_repository.dart';
@@ -12,6 +14,8 @@ import '../community/saved_posts_page.dart';
 import '../ingredients/ingredient_controller.dart';
 import '../ingredients/ingredient_page.dart';
 import '../ingredients/ingredient_repository.dart';
+import '../meal_plan/meal_plan.dart';
+import '../my_page/food_survey_screen.dart';
 import '../my_page/my_page.dart';
 import '../recommendation/data/recommendation_endpoint.dart';
 import '../recommendation/recommendation.dart';
@@ -52,6 +56,8 @@ class HomeShell extends StatefulWidget {
     Uri? recommendationEndpoint,
     this.myPageRepository,
     this.userDataRemote,
+    this.askSurveyOnFirstLogin = false,
+    this.cookedDishRepository,
   }) : recommendationEndpoint =
            recommendationEndpoint ?? defaultRecommendationEndpoint;
 
@@ -66,9 +72,16 @@ class HomeShell extends StatefulWidget {
   /// 마이페이지 저장소. 기본은 기기 저장(경환 LocalMyPageRepository). 테스트에서 바꿔 끼운다.
   final MyPageRepository? myPageRepository;
 
+  /// 내가 만든 요리 기록 저장소(4단계). 기본은 기기 저장 + 서버 연동. 테스트에서 바꿔 끼운다.
+  final CookedDishRepository? cookedDishRepository;
+
   /// 기기 간 연동 서버(Supabase). 있으면 식재료·마이페이지·최근 추천 메뉴를
   /// 기기 저장을 사본으로 두고 서버와 맞춘다. null이면 지금처럼 기기에만 저장한다.
   final UserDataRemote? userDataRemote;
+
+  /// true면 첫 로그인 때 설문 답이 하나도 없을 경우 설문 화면을 바로 띄운다(2026-12-02).
+  /// 실제 앱(main.dart)만 켠다. 테스트·데모는 기본값 false.
+  final bool askSurveyOnFirstLogin;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -124,7 +137,42 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void initState() {
     super.initState();
-    if (_index == HomeTab.myPage.index) _loadCounts();
+    if (_index == HomeTab.myPage.index) {
+      _loadCounts();
+      _cooked.load();
+    }
+    if (widget.askSurveyOnFirstLogin) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _askSurveyOnce());
+    }
+  }
+
+  /// 설문 답이 없으면 설문 화면을 띄운다. 필수라서 건너뛸 수 없고 저장해야 닫힌다
+  /// (2026-12-02 도원 결정). 저장 전에 앱을 끄면 다음에 다시 뜬다.
+  /// 마이페이지를 못 불러오면 띄우지 않는다(추천 탭이 "설문 먼저 저장"으로 안내).
+  Future<void> _askSurveyOnce() async {
+    final myPage = _myPage;
+    await _waitUntil(
+      myPage,
+      () => myPage.data != null || myPage.loadError != null,
+    );
+    final data = myPage.data;
+    if (!mounted || data == null) return;
+    final survey = data.survey;
+    if (survey != null && !survey.isEmpty) return;
+    final message = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => FoodSurveyScreen(
+          initial: null,
+          onSave: myPage.saveSurvey,
+          mandatory: true,
+        ),
+      ),
+    );
+    if (message != null && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 
   // 한 번이라도 연 탭만 만든다. 열지 않은 탭의 화면은 만들지 않는다.
@@ -170,10 +218,47 @@ class _HomeShellState extends State<HomeShell> {
 
   void _markRecommendationStale() => _recommendationStale = true;
 
+  // 일주일 식단 상태 (2026-12-02). 추천 탭이 다시 만들어져도 고른 재료·요리·장보기가 남도록 홈이 갖는다.
+  HttpRecommendationService? _mealPlanHttp;
+  MealPlanService? _mealPlanServiceOrNull;
+  MealPlanController? _mealPlanOrNull;
+
+  MealPlanController get _mealPlan => _mealPlanOrNull ??= () {
+    final endpoint = widget.recommendationEndpoint;
+    final http = _mealPlanHttp = endpoint == null
+        ? null
+        : HttpRecommendationService(
+            endpoint: endpoint,
+            getAccessToken: widget.authRepository.accessToken,
+          );
+    final service = _mealPlanServiceOrNull = http == null
+        ? DemoMealPlanService()
+        : HttpMealPlanService(http);
+    return MealPlanController(
+      loadContext: _loadRecommendationContext,
+      service: service,
+      // 장 본 재료는 식재료 탭(용승 컨트롤러)의 기존 추가·체크 기능으로 넣는다.
+      addToFridge: (names) => addNamesToFridge(_ingredients, names),
+      // 고른 식단·장보기 상태를 기기·서버에 저장해 다시 열어도 남긴다(2026-12-03).
+      repository: _synced<MealPlanRepository>(
+        LocalMealPlanRepository(widget.user.id),
+        (local, remote) => SyncedMealPlanRepository(
+          userId: widget.user.id,
+          local: local,
+          remote: remote,
+        ),
+      ),
+    );
+  }();
+
   @override
   void dispose() {
+    _mealPlanOrNull?.dispose();
+    _mealPlanServiceOrNull?.dispose();
+    _mealPlanHttp?.dispose();
     _ingredientsOrNull?.dispose();
     _myPageOrNull?.dispose();
+    _cookedOrNull?.dispose();
     super.dispose();
   }
 
@@ -184,8 +269,55 @@ class _HomeShellState extends State<HomeShell> {
     }
     _index = index;
     _opened.add(index);
-    if (index == HomeTab.myPage.index) _loadCounts();
+    if (index == HomeTab.myPage.index) {
+      _loadCounts();
+      _cooked.load();
+    }
   });
+
+  // 내가 만든 요리 기록(4단계, 2026-12-03). 레시피의 [오늘 이걸로 만들었어요]와 마이페이지가 같이 쓴다.
+  CookedDishController? _cookedOrNull;
+  CookedDishController get _cooked => _cookedOrNull ??= CookedDishController(
+    widget.cookedDishRepository ??
+        _synced<CookedDishRepository>(
+          LocalCookedDishRepository(widget.user.id),
+          (local, remote) => SyncedCookedDishRepository(
+            userId: widget.user.id,
+            local: local,
+            remote: remote,
+          ),
+        ),
+  )..addListener(_onCookedChanged);
+
+  void _onCookedChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _openCooked() => Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      builder: (_) =>
+          CookedDishesPage(controller: _cooked, posts: widget.postRepository),
+    ),
+  );
+
+  /// 레시피의 [오늘 이걸로 만들었어요]: 기록하고, 저장되면 커뮤니티 공유를 권한다(5단계).
+  Future<String?> _recordCooked(Recipe recipe) async {
+    final error = await _cooked.add(recipe);
+    if (error == null) {
+      final dish = _cooked.items.first;
+      // 레시피 화면이 "저장했어요"로 바뀐 뒤에 묻는다.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        offerShare(
+          context,
+          dish: dish,
+          posts: widget.postRepository,
+          cooked: _cooked,
+        );
+      });
+    }
+    return error;
+  }
 
   /// 추천 탭이 부르는 입력. 두 저장소가 준비될 때까지 기다린 뒤 합친다.
   Future<CookingContext> _loadRecommendationContext() async {
@@ -263,6 +395,9 @@ class _HomeShellState extends State<HomeShell> {
         getAccessToken: widget.authRepository.accessToken,
         // 최근 추천 메뉴는 계정별로 기억해서 반복 추천을 줄인다.
         history: _recentRecipes,
+        mealPlan: _mealPlan,
+        // 레시피 아래 [오늘 이걸로 만들었어요] → 내가 만든 요리에 저장 (4단계).
+        onCooked: _recordCooked,
       ),
       HomeTab.community => CommunityPage(
         user: _user,
@@ -277,8 +412,10 @@ class _HomeShellState extends State<HomeShell> {
         stats: MyPageStats(
           savedRecipes: _counts?.saved,
           writtenRecipes: _counts?.written,
+          cookedMeals: _cookedOrNull?.loaded == true ? _cooked.count : null,
         ),
         onOpenSaved: _openSaved,
+        onOpenCooked: _openCooked,
         onOpenSettings: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => SettingsPage(

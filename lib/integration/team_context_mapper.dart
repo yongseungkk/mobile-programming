@@ -54,13 +54,14 @@ CookingSurvey toCookingSurvey(FoodSurvey survey) => CookingSurvey(
     for (final dish in survey.favoriteDishes.take(40))
       dish.length > 300 ? dish.substring(0, 300) : dish,
   ],
-  budgetPerMealKrw:
-      survey.budgetPerMealKrw != null &&
-          survey.budgetPerMealKrw! >= 0 &&
-          survey.budgetPerMealKrw! <= CookingSurvey.maxBudgetKrw
-      ? survey.budgetPerMealKrw
+  budgetPerWeekKrw:
+      survey.budgetPerWeekKrw != null &&
+          survey.budgetPerWeekKrw! >= 0 &&
+          survey.budgetPerWeekKrw! <= CookingSurvey.maxBudgetKrw
+      ? survey.budgetPerWeekKrw
       : null,
   adventurousness: survey.foodAdventurousness,
+  homeMeals: [for (final meal in survey.homeMeals) meal.label],
   healthNote: survey.healthNote.length > CookingSurvey.maxHealthNoteLength
       ? survey.healthNote.substring(0, CookingSurvey.maxHealthNoteLength)
       : survey.healthNote,

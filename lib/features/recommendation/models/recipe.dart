@@ -97,7 +97,9 @@ List<Recipe> parseRecipes(
   for (final recipe in recipes) {
     if (recipe.minutes > request.maxMinutes ||
         recipe.servings != request.servings ||
-        !recipe.ingredients.any((e) => e.pantryId != null) ||
+        // 식단에서 고른 요리(targetTitle)는 장을 안 봤을 수 있어 가진 재료가 없어도 된다 (2026-12-02).
+        (request.targetTitle == null &&
+            !recipe.ingredients.any((e) => e.pantryId != null)) ||
         recipe.ingredients.any(
           (e) =>
               e.pantryId != null &&

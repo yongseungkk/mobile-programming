@@ -101,6 +101,7 @@ class MyPageEditor extends StatelessWidget {
     required this.saving,
     required this.onSave,
     this.error,
+    this.canLeave = true,
   });
 
   final String title;
@@ -110,13 +111,18 @@ class MyPageEditor extends StatelessWidget {
   final VoidCallback? onSave;
   final String? error;
 
+  /// false면 뒤로 버튼을 숨기고 뒤로가기를 막는다. 저장해야만 닫힌다
+  /// (첫 로그인 필수 설문, 2026-12-02).
+  final bool canLeave;
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: !saving,
+      canPop: canLeave && !saving,
       child: Scaffold(
         backgroundColor: MyPageColors.background,
         appBar: AppBar(
+          automaticallyImplyLeading: canLeave,
           title: Text(title),
           backgroundColor: MyPageColors.background,
           foregroundColor: MyPageColors.ink,

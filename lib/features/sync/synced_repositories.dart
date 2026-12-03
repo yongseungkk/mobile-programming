@@ -2,7 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../cooked/cooked_dish.dart';
+import '../cooked/cooked_dish_repository.dart';
 import '../ingredients/ingredient.dart';
+import '../meal_plan/saved_meal_plan.dart';
 import '../ingredients/ingredient_repository.dart';
 import '../my_page/my_page_data.dart';
 import '../my_page/my_page_repository.dart';
@@ -36,6 +39,63 @@ class SyncedIngredientRepository implements IngredientRepository {
 
   @override
   Future<void> save(IngredientSnapshot snapshot) => _synced.save(snapshot);
+}
+
+/// 내가 만든 요리 기록 (일주일 식단 4단계, 2026-12-03). 기록마다 id가 있어 두 기기에서 따로 더해도 합쳐진다.
+class SyncedCookedDishRepository implements CookedDishRepository {
+  SyncedCookedDishRepository({
+    required String userId,
+    required CookedDishRepository local,
+    required UserDataRemote remote,
+  }) : _synced = SyncedValue<CookedDishBook>(
+         userId: userId,
+         kind: UserDataKind.cookedDishes,
+         remote: remote,
+         // 빈 기록은 "없음"으로 본다(빈 목록을 서버로 옮기지 않게).
+         readLocal: () async {
+           final book = await local.load();
+           return book == null || book.items.isEmpty ? null : book;
+         },
+         writeLocal: local.save,
+         toRemote: (book, _) async => book.toJson(),
+         fromRemote: (data) async => CookedDishBook.fromJson(data),
+       );
+
+  final SyncedValue<CookedDishBook> _synced;
+
+  @override
+  Future<CookedDishBook?> load() => _synced.load();
+
+  @override
+  Future<void> save(CookedDishBook book) => _synced.save(book);
+}
+
+/// 이번 주 식단 (2026-12-03). 지금 식단과 최근 식단들을 기기와 서버에 둔다.
+class SyncedMealPlanRepository implements MealPlanRepository {
+  SyncedMealPlanRepository({
+    required String userId,
+    required MealPlanRepository local,
+    required UserDataRemote remote,
+  }) : _synced = SyncedValue<MealPlanBook>(
+         userId: userId,
+         kind: UserDataKind.mealPlans,
+         remote: remote,
+         readLocal: () async {
+           final book = await local.load();
+           return book == null || book.plans.isEmpty ? null : book;
+         },
+         writeLocal: local.save,
+         toRemote: (book, _) async => book.toJson(),
+         fromRemote: (data) async => MealPlanBook.fromJson(data),
+       );
+
+  final SyncedValue<MealPlanBook> _synced;
+
+  @override
+  Future<MealPlanBook?> load() => _synced.load();
+
+  @override
+  Future<void> save(MealPlanBook book) => _synced.save(book);
 }
 
 /// 도원 최근 추천 메뉴.

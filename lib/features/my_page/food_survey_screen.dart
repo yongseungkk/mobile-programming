@@ -9,10 +9,15 @@ class FoodSurveyScreen extends StatefulWidget {
     super.key,
     required this.initial,
     required this.onSave,
+    this.mandatory = false,
   });
 
   final FoodSurvey? initial;
   final Future<void> Function(FoodSurvey?) onSave;
+
+  /// true면 건너뛸 수 없다: 뒤로 버튼·뒤로가기 없이 저장해야 닫힌다
+  /// (첫 로그인 설문, 2026-12-02 도원 결정).
+  final bool mandatory;
 
   @override
   State<FoodSurveyScreen> createState() => _FoodSurveyScreenState();
@@ -32,6 +37,7 @@ class _FoodSurveyScreenState extends State<FoodSurveyScreen> {
   late final TextEditingController _foodsToAvoid;
   late final TextEditingController _healthNote;
   late final Set<Cuisine> _cuisines;
+  late final Set<HomeMeal> _homeMeals;
   late final Set<DietaryGoal> _goals;
   SurveyGender? _gender;
   int? _cookingSkill;
@@ -49,7 +55,7 @@ class _FoodSurveyScreenState extends State<FoodSurveyScreen> {
       text: initial?.favoriteDishes.join(', '),
     );
     _budget = TextEditingController(
-      text: initial?.budgetPerMealKrw?.toString(),
+      text: initial?.budgetPerWeekKrw?.toString(),
     );
     _cookingSkill = initial?.cookingSkill;
     _foodAdventurousness = initial?.foodAdventurousness;
@@ -59,6 +65,7 @@ class _FoodSurveyScreenState extends State<FoodSurveyScreen> {
     );
     _healthNote = TextEditingController(text: initial?.healthNote);
     _cuisines = initial?.cuisines.toSet() ?? {};
+    _homeMeals = initial?.homeMeals.toSet() ?? {};
     _goals = initial?.dietaryGoals.toSet() ?? {};
   }
 
@@ -113,12 +120,13 @@ class _FoodSurveyScreenState extends State<FoodSurveyScreen> {
       cuisines: Cuisine.values.where(_cuisines.contains),
       favoriteDishes: _favoriteDishes.text.split(_listSeparator),
       cookingSkill: _cookingSkill,
-      budgetPerMealKrw: _parseBudget(_budget.text),
+      budgetPerWeekKrw: _parseBudget(_budget.text),
       foodAdventurousness: _foodAdventurousness,
       dietaryGoals: DietaryGoal.values.where(_goals.contains),
       allergens: _allergens.text.split(_listSeparator),
       foodsToAvoid: _foodsToAvoid.text.split(_listSeparator),
       healthNote: _healthNote.text,
+      homeMeals: HomeMeal.values.where(_homeMeals.contains),
     );
     if (survey.isEmpty && widget.initial == null) {
       setState(() => _error = tr.surveyNeedAnswer);
@@ -186,6 +194,7 @@ class _FoodSurveyScreenState extends State<FoodSurveyScreen> {
       saving: _saving,
       error: _error,
       onSave: _save,
+      canLeave: !widget.mandatory,
       body: Form(
         key: _formKey,
         child: Column(
@@ -206,7 +215,12 @@ class _FoodSurveyScreenState extends State<FoodSurveyScreen> {
                     ),
                     SizedBox(width: 12),
                     Expanded(
-                      child: Text(tr.surveyIntro, style: supportingStyle),
+                      child: Text(
+                        widget.mandatory
+                            ? tr.surveyRequiredIntro
+                            : tr.surveyIntro,
+                        style: supportingStyle,
+                      ),
                     ),
                   ],
                 ),
@@ -248,6 +262,29 @@ class _FoodSurveyScreenState extends State<FoodSurveyScreen> {
                               : (selected) => setState(
                                   () => _gender = selected ? gender : null,
                                 ),
+                        ),
+                    ],
+                  ),
+                  // 집에서 해 먹는 끼니 (2026-12-02, 일주일 식단에서 끼니 수 계산)
+                  const SizedBox(height: 14),
+                  Text(tr.surveyHomeMeals, style: supportingStyle),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 7,
+                    children: [
+                      for (final meal in HomeMeal.values)
+                        FilterChip(
+                          label: Text(trValue(meal.label)),
+                          selected: _homeMeals.contains(meal),
+                          onSelected: _saving
+                              ? null
+                              : (selected) => setState(() {
+                                  if (selected) {
+                                    _homeMeals.add(meal);
+                                  } else {
+                                    _homeMeals.remove(meal);
+                                  }
+                                }),
                         ),
                     ],
                   ),

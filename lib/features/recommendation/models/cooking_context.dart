@@ -61,9 +61,10 @@ class CookingSurvey {
     this.ageYears,
     this.gender,
     this.favoriteDishes = const [],
-    this.budgetPerMealKrw,
+    this.budgetPerWeekKrw,
     this.adventurousness,
     this.healthNote = '',
+    this.homeMeals = const [],
   });
   final List<String> allergies, dislikes, preferredCuisines;
   final String diet, spiceLevel, skillLevel;
@@ -79,14 +80,17 @@ class CookingSurvey {
   /// 평소 좋아하는 음식
   final List<String> favoriteDishes;
 
-  /// 한 끼 예산(원, 0~1,000,000)
-  final int? budgetPerMealKrw;
+  /// 일주일 장보기 예산(원, 0~1,000,000). 2026-12-02 한 끼 예산에서 바뀜, AI 참고값.
+  final int? budgetPerWeekKrw;
 
   /// 음식 모험 성향 (1 대중적 ~ 10 특이한 조합)
   final int? adventurousness;
 
   /// 건강 관련 메모 (500자 이내)
   final String healthNote;
+
+  /// 평소 집에서 해 먹는 끼니 (예: ['점심', '저녁'])
+  final List<String> homeMeals;
 
   static const maxAgeYears = 130;
   static const maxBudgetKrw = 1000000;
@@ -104,9 +108,10 @@ class CookingSurvey {
     if (ageYears != null) 'ageYears': ageYears,
     if (gender != null) 'gender': gender,
     if (favoriteDishes.isNotEmpty) 'favoriteDishes': favoriteDishes,
-    if (budgetPerMealKrw != null) 'budgetPerMealKrw': budgetPerMealKrw,
+    if (budgetPerWeekKrw != null) 'budgetPerWeekKrw': budgetPerWeekKrw,
     if (adventurousness != null) 'adventurousness': adventurousness,
     if (healthNote.isNotEmpty) 'healthNote': healthNote,
+    if (homeMeals.isNotEmpty) 'homeMeals': homeMeals,
   };
   factory CookingSurvey.fromJson(Map<String, dynamic> j) => CookingSurvey(
     allergies: textList(j['allergies']),
@@ -124,15 +129,16 @@ class CookingSurvey {
     favoriteDishes: j['favoriteDishes'] == null
         ? const []
         : textList(j['favoriteDishes']),
-    budgetPerMealKrw: j['budgetPerMealKrw'] == null
+    budgetPerWeekKrw: j['budgetPerWeekKrw'] == null
         ? null
-        : boundedInt(j['budgetPerMealKrw'], 0, maxBudgetKrw),
+        : boundedInt(j['budgetPerWeekKrw'], 0, maxBudgetKrw),
     adventurousness: j['adventurousness'] == null
         ? null
         : boundedInt(j['adventurousness'], 1, 10),
     healthNote: j['healthNote'] == null
         ? ''
         : optionalText(j['healthNote'], 'healthNote', maxHealthNoteLength),
+    homeMeals: j['homeMeals'] == null ? const [] : textList(j['homeMeals']),
   );
 }
 
@@ -178,6 +184,8 @@ class RecommendationRequest {
     this.language = 'ko',
     this.avoidTitles = const [],
     this.packSizes = const {},
+    this.targetTitle,
+    this.targetIngredients = const [],
   });
   final List<PantryIngredient> ingredients;
   final CookingSurvey survey;
@@ -194,6 +202,12 @@ class RecommendationRequest {
   /// 가격표의 장보기 단위 (재료 이름 → '1kg' 등). LLM이 부족한 재료의 쓰는 비율(packShare)을
   /// 이 단위 기준으로 답하게 한다.
   final Map<String, String> packSizes;
+
+  /// 일주일 식단에서 고른 요리 이름. 있으면 서버가 이 요리 하나의 조리법을 이 이름 그대로 만든다 (2026-12-02).
+  final String? targetTitle;
+
+  /// 식단에서 정한 그 요리의 재료("이름 양"). targetTitle과 함께만 쓴다.
+  final List<String> targetIngredients;
   Map<String, dynamic> toJson() => {
     'ingredients': ingredients.map((e) => e.toJson()).toList(),
     'survey': survey.toJson(),
@@ -205,6 +219,9 @@ class RecommendationRequest {
     'language': language,
     if (avoidTitles.isNotEmpty) 'avoidTitles': avoidTitles,
     if (packSizes.isNotEmpty) 'packSizes': packSizes,
+    if (targetTitle != null) 'targetTitle': targetTitle,
+    if (targetTitle != null && targetIngredients.isNotEmpty)
+      'targetIngredients': targetIngredients,
   };
 }
 

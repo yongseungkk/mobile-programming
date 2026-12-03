@@ -150,7 +150,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authHeroBody => '냉장고 속 재료로 만든 소소한 요리도,\n처음 성공한 한 접시도 함께 나눠 보세요.';
 
   @override
-  String get errInvalidCredentials => '이메일 또는 비밀번호를 확인해 주세요.';
+  String get errInvalidCredentials => '아이디(또는 이메일)와 비밀번호를 확인해 주세요.';
 
   @override
   String get errEmailNotConfirmed => '받은 메일에서 이메일 인증을 완료해 주세요.';
@@ -463,6 +463,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get surveyIntro => '원하는 항목에만 답해 주세요. 저장한 답변은 메뉴 추천을 요청할 때 사용돼요.';
 
   @override
+  String get surveyRequiredIntro =>
+      '메뉴 추천에 쓰여서 처음 한 번은 꼭 저장해야 해요. 한 가지 이상 답한 뒤 저장해 주세요.';
+
+  @override
   String get surveyBasics => '기본 정보';
 
   @override
@@ -502,16 +506,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get surveyBudgetSection => '예산과 조리';
 
   @override
-  String get surveyBudget => '한 끼 예산';
+  String get surveyBudget => '일주일 장보기 예산';
 
   @override
-  String get surveyBudgetHint => '예: 8000';
+  String get surveyHomeMeals => '평소 집에서 해 먹는 끼니 (여러 개 선택)';
+
+  @override
+  String get surveyBudgetHint => '예: 30000';
 
   @override
   String get surveyBudgetSuffix => '원';
 
   @override
-  String get surveyBudgetHelper => '한 끼에 쓸 수 있는 최대 금액이에요.';
+  String get surveyBudgetHelper =>
+      '이번 주 장 보는 데 쓸 대략적인 금액이에요. 일주일 식단을 짤 때 참고해요.';
 
   @override
   String get surveySkill => '요리 능력';
@@ -693,7 +701,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recErrQuota => 'AI 이용 한도가 부족해요. 서버의 API 잔액을 확인해 주세요.';
 
   @override
-  String get recErrRate => '요청이 잠시 몰렸어요. 조금 기다린 뒤 다시 시도해 주세요.';
+  String get recErrRate => '지금 사용하는 사람이 많아요. 잠시 후 다시 시도해 주세요.';
 
   @override
   String get recErrRequest => '요청 조건 또는 API 설정을 확인해 주세요.';
@@ -1002,59 +1010,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recAllOwned => '모든 재료를 보유하고 있어요 · 수량 확인 필요';
 
   @override
-  String costBuy(String low, String high) {
-    return '장보기 약 $low~$high원';
-  }
-
-  @override
-  String costMeal(String low, String high) {
-    return '이번 한 끼 몫 약 $low~$high원';
-  }
-
-  @override
-  String costUnknownShare(int count) {
-    return '쓰는 양을 모르는 재료 $count개는 한 끼 몫에서 뺐어요.';
-  }
-
-  @override
-  String costStaples(String list) {
-    return '기본 양념은 집에 있다고 보고 금액에서 뺐어요: $list';
-  }
-
-  @override
-  String costUnpriced(String list) {
-    return '가격 정보 없음: $list';
-  }
-
-  @override
-  String costLeftovers(String list) {
-    return '남는 재료: $list';
-  }
-
-  @override
-  String costLeftoverItem(String name, String pack, int percent) {
-    return '$name $pack 중 약 $percent%';
-  }
-
-  @override
-  String costWithinBudget(String budget) {
-    return '한 끼 예산 $budget원 안이에요.';
-  }
-
-  @override
-  String costMaybeOverBudget(String budget) {
-    return '한 끼 예산 $budget원을 넘을 수도 있어요.';
-  }
-
-  @override
-  String costOverBudget(String budget) {
-    return '한 끼 예산 $budget원을 넘어요.';
-  }
-
-  @override
-  String get costSource => '부족한 재료 기준 · KAMIS 소매가격(2026-11-27), 전통시장~마트 가격';
-
-  @override
   String get recViewRecipe => '레시피 보기 →';
 
   @override
@@ -1275,4 +1230,224 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ingCategoryChanged => '분류를 바꾸고 저장했어요.';
+
+  @override
+  String get fieldLoginId => '아이디';
+
+  @override
+  String get authLoginIdHint => '영어 소문자·숫자·_ 4~20자 (이메일도 돼요)';
+
+  @override
+  String get validateIdRequired => '아이디를 입력해 주세요.';
+
+  @override
+  String get validateIdInvalid => '아이디는 영어 소문자, 숫자, _로 4~20자여야 해요.';
+
+  @override
+  String get authIdTaken => '이미 사용 중인 아이디예요. 다른 아이디를 입력해 주세요.';
+
+  @override
+  String get authIdNeedsNoConfirm =>
+      '아이디로 가입하려면 서버에서 이메일 확인을 꺼야 해요. 팀(관리자)에게 알려 주세요.';
+
+  @override
+  String get authRememberId => '아이디 기억하기';
+
+  @override
+  String get authPasswordNoRecovery =>
+      '비밀번호는 잊으면 찾을 수 없어요. 잊었다면 새 아이디로 가입해 주세요.';
+
+  @override
+  String get planModeOneMeal => '오늘 한 끼';
+
+  @override
+  String get planModeWeek => '이번 주 식단';
+
+  @override
+  String get planDaysTitle => '이번 주 며칠 해 먹나요?';
+
+  @override
+  String planDaysValue(int days) {
+    return '$days일';
+  }
+
+  @override
+  String planMealsThisWeek(int meals) {
+    return '이번 주 집밥 $meals끼';
+  }
+
+  @override
+  String planBudget(String amount) {
+    return '이번 주 장보기 예산: $amount원 (참고용)';
+  }
+
+  @override
+  String get planMainsTitle => '이번 주에 살 메인 재료를 골라 주세요';
+
+  @override
+  String get planMainsHelp =>
+      '고른 재료로 요리를 추천해요. 양파·대파 같은 부재료는 요리를 고른 뒤 장보기에 더해져요.';
+
+  @override
+  String get planInFridge => '냉장고에 있어요';
+
+  @override
+  String get planCustomHint => '목록에 없는 메인 재료';
+
+  @override
+  String get planAdd => '추가';
+
+  @override
+  String get planRequest => '요리 추천받기';
+
+  @override
+  String get planRequesting => '이번 주 식단을 짜고 있어요';
+
+  @override
+  String get planChooseTitle => '만들 요리를 골라 주세요';
+
+  @override
+  String planSummary(int dishes, int meals) {
+    return '고른 요리 $dishes개 · 이번 주 집밥 $meals끼';
+  }
+
+  @override
+  String planToBuy(String items) {
+    return '살 재료: $items';
+  }
+
+  @override
+  String get planNothingToBuy => '살 재료 없음';
+
+  @override
+  String get planDemoNote => '예시 식단이에요 (데모 모드)';
+
+  @override
+  String get planReselect => '재료 다시 고르기';
+
+  @override
+  String get planGroupMeat => '고기';
+
+  @override
+  String get planGroupSeafood => '해산물';
+
+  @override
+  String get planGroupEggBean => '달걀·콩';
+
+  @override
+  String get planGroupConvenience => '간편';
+
+  @override
+  String get planGroupNoodle => '면·떡';
+
+  @override
+  String get planGroupVegetable => '채소';
+
+  @override
+  String get planEmpty => '추천할 요리가 없어요. 메인 재료를 바꿔 다시 시도해 주세요.';
+
+  @override
+  String recRetryIn(int seconds) {
+    return '$seconds초 후 다시 시도';
+  }
+
+  @override
+  String get planShoppingOpen => '장보기 목록 보기';
+
+  @override
+  String get planShoppingTitle => '장보기 목록';
+
+  @override
+  String get planShoppingHelp => '장 보고 와서 실제로 산 것을 체크한 뒤 [냉장고에 넣기]를 눌러 주세요.';
+
+  @override
+  String get planAtHome => '집에 있어요';
+
+  @override
+  String get planAtHomeSection => '집에 있다고 뺀 재료';
+
+  @override
+  String get planUndo => '되돌리기';
+
+  @override
+  String planStaplesNote(String items) {
+    return '기본 양념($items)은 집에 있다고 보고 뺐어요.';
+  }
+
+  @override
+  String get planCustomBoughtHint => '목록에 없지만 산 재료';
+
+  @override
+  String planPutInFridge(int count) {
+    return '냉장고에 넣기 ($count)';
+  }
+
+  @override
+  String planPutDone(int added, int checked) {
+    return '냉장고에 $added개를 넣고 $checked개를 체크했어요.';
+  }
+
+  @override
+  String get planBackToDishes => '요리 다시 고르기';
+
+  @override
+  String get planShoppingEmpty => '살 재료가 없어요. 냉장고에 있는 재료로 만들 수 있어요.';
+
+  @override
+  String get planRecipe => '조리법 보기';
+
+  @override
+  String get planRecipeNone => '이 요리의 조리법을 만들지 못했어요. 다른 요리를 골라 주세요.';
+
+  @override
+  String get cookedButton => '오늘 이걸로 만들었어요';
+
+  @override
+  String get cookedDone => '내가 만든 요리에 저장했어요';
+
+  @override
+  String get cookedSaveError => '저장하지 못했어요. 다시 눌러 주세요.';
+
+  @override
+  String get cookedListTitle => '내가 만든 요리';
+
+  @override
+  String get cookedSearchHint => '요리 이름으로 찾기';
+
+  @override
+  String get cookedEmpty => '아직 기록한 요리가 없어요. 레시피 아래 [오늘 이걸로 만들었어요]를 눌러 보세요.';
+
+  @override
+  String get cookedNoMatch => '찾는 요리가 없어요.';
+
+  @override
+  String cookedOn(String date) {
+    return '$date에 만들었어요';
+  }
+
+  @override
+  String shareTitle(String title) {
+    return '오늘 만든 요리: $title';
+  }
+
+  @override
+  String get shareAsk => '커뮤니티에 공유해 볼까요?';
+
+  @override
+  String get shareAskBody => '제목·재료·만드는 법을 채워 둘게요. 사진은 글쓰기 화면에서 고를 수 있어요.';
+
+  @override
+  String get shareYes => '공유하기';
+
+  @override
+  String get shareLater => '나중에';
+
+  @override
+  String get shareIngredients => '[재료]';
+
+  @override
+  String get shareSteps => '[만드는 법]';
+
+  @override
+  String get cookedShared => '커뮤니티에 올렸어요';
 }

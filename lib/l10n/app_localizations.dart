@@ -371,7 +371,7 @@ abstract class AppLocalizations {
   /// No description provided for @errInvalidCredentials.
   ///
   /// In ko, this message translates to:
-  /// **'이메일 또는 비밀번호를 확인해 주세요.'**
+  /// **'아이디(또는 이메일)와 비밀번호를 확인해 주세요.'**
   String get errInvalidCredentials;
 
   /// No description provided for @errEmailNotConfirmed.
@@ -968,6 +968,12 @@ abstract class AppLocalizations {
   /// **'원하는 항목에만 답해 주세요. 저장한 답변은 메뉴 추천을 요청할 때 사용돼요.'**
   String get surveyIntro;
 
+  /// No description provided for @surveyRequiredIntro.
+  ///
+  /// In ko, this message translates to:
+  /// **'메뉴 추천에 쓰여서 처음 한 번은 꼭 저장해야 해요. 한 가지 이상 답한 뒤 저장해 주세요.'**
+  String get surveyRequiredIntro;
+
   /// No description provided for @surveyBasics.
   ///
   /// In ko, this message translates to:
@@ -1049,13 +1055,19 @@ abstract class AppLocalizations {
   /// No description provided for @surveyBudget.
   ///
   /// In ko, this message translates to:
-  /// **'한 끼 예산'**
+  /// **'일주일 장보기 예산'**
   String get surveyBudget;
+
+  /// No description provided for @surveyHomeMeals.
+  ///
+  /// In ko, this message translates to:
+  /// **'평소 집에서 해 먹는 끼니 (여러 개 선택)'**
+  String get surveyHomeMeals;
 
   /// No description provided for @surveyBudgetHint.
   ///
   /// In ko, this message translates to:
-  /// **'예: 8000'**
+  /// **'예: 30000'**
   String get surveyBudgetHint;
 
   /// No description provided for @surveyBudgetSuffix.
@@ -1067,7 +1079,7 @@ abstract class AppLocalizations {
   /// No description provided for @surveyBudgetHelper.
   ///
   /// In ko, this message translates to:
-  /// **'한 끼에 쓸 수 있는 최대 금액이에요.'**
+  /// **'이번 주 장 보는 데 쓸 대략적인 금액이에요. 일주일 식단을 짤 때 참고해요.'**
   String get surveyBudgetHelper;
 
   /// No description provided for @surveySkill.
@@ -1415,7 +1427,7 @@ abstract class AppLocalizations {
   /// No description provided for @recErrRate.
   ///
   /// In ko, this message translates to:
-  /// **'요청이 잠시 몰렸어요. 조금 기다린 뒤 다시 시도해 주세요.'**
+  /// **'지금 사용하는 사람이 많아요. 잠시 후 다시 시도해 주세요.'**
   String get recErrRate;
 
   /// No description provided for @recErrRequest.
@@ -1970,72 +1982,6 @@ abstract class AppLocalizations {
   /// **'모든 재료를 보유하고 있어요 · 수량 확인 필요'**
   String get recAllOwned;
 
-  /// No description provided for @costBuy.
-  ///
-  /// In ko, this message translates to:
-  /// **'장보기 약 {low}~{high}원'**
-  String costBuy(String low, String high);
-
-  /// No description provided for @costMeal.
-  ///
-  /// In ko, this message translates to:
-  /// **'이번 한 끼 몫 약 {low}~{high}원'**
-  String costMeal(String low, String high);
-
-  /// No description provided for @costUnknownShare.
-  ///
-  /// In ko, this message translates to:
-  /// **'쓰는 양을 모르는 재료 {count}개는 한 끼 몫에서 뺐어요.'**
-  String costUnknownShare(int count);
-
-  /// No description provided for @costStaples.
-  ///
-  /// In ko, this message translates to:
-  /// **'기본 양념은 집에 있다고 보고 금액에서 뺐어요: {list}'**
-  String costStaples(String list);
-
-  /// No description provided for @costUnpriced.
-  ///
-  /// In ko, this message translates to:
-  /// **'가격 정보 없음: {list}'**
-  String costUnpriced(String list);
-
-  /// No description provided for @costLeftovers.
-  ///
-  /// In ko, this message translates to:
-  /// **'남는 재료: {list}'**
-  String costLeftovers(String list);
-
-  /// No description provided for @costLeftoverItem.
-  ///
-  /// In ko, this message translates to:
-  /// **'{name} {pack} 중 약 {percent}%'**
-  String costLeftoverItem(String name, String pack, int percent);
-
-  /// No description provided for @costWithinBudget.
-  ///
-  /// In ko, this message translates to:
-  /// **'한 끼 예산 {budget}원 안이에요.'**
-  String costWithinBudget(String budget);
-
-  /// No description provided for @costMaybeOverBudget.
-  ///
-  /// In ko, this message translates to:
-  /// **'한 끼 예산 {budget}원을 넘을 수도 있어요.'**
-  String costMaybeOverBudget(String budget);
-
-  /// No description provided for @costOverBudget.
-  ///
-  /// In ko, this message translates to:
-  /// **'한 끼 예산 {budget}원을 넘어요.'**
-  String costOverBudget(String budget);
-
-  /// No description provided for @costSource.
-  ///
-  /// In ko, this message translates to:
-  /// **'부족한 재료 기준 · KAMIS 소매가격(2026-11-27), 전통시장~마트 가격'**
-  String get costSource;
-
   /// No description provided for @recViewRecipe.
   ///
   /// In ko, this message translates to:
@@ -2455,6 +2401,396 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'분류를 바꾸고 저장했어요.'**
   String get ingCategoryChanged;
+
+  /// No description provided for @fieldLoginId.
+  ///
+  /// In ko, this message translates to:
+  /// **'아이디'**
+  String get fieldLoginId;
+
+  /// No description provided for @authLoginIdHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'영어 소문자·숫자·_ 4~20자 (이메일도 돼요)'**
+  String get authLoginIdHint;
+
+  /// No description provided for @validateIdRequired.
+  ///
+  /// In ko, this message translates to:
+  /// **'아이디를 입력해 주세요.'**
+  String get validateIdRequired;
+
+  /// No description provided for @validateIdInvalid.
+  ///
+  /// In ko, this message translates to:
+  /// **'아이디는 영어 소문자, 숫자, _로 4~20자여야 해요.'**
+  String get validateIdInvalid;
+
+  /// No description provided for @authIdTaken.
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 사용 중인 아이디예요. 다른 아이디를 입력해 주세요.'**
+  String get authIdTaken;
+
+  /// No description provided for @authIdNeedsNoConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'아이디로 가입하려면 서버에서 이메일 확인을 꺼야 해요. 팀(관리자)에게 알려 주세요.'**
+  String get authIdNeedsNoConfirm;
+
+  /// No description provided for @authRememberId.
+  ///
+  /// In ko, this message translates to:
+  /// **'아이디 기억하기'**
+  String get authRememberId;
+
+  /// No description provided for @authPasswordNoRecovery.
+  ///
+  /// In ko, this message translates to:
+  /// **'비밀번호는 잊으면 찾을 수 없어요. 잊었다면 새 아이디로 가입해 주세요.'**
+  String get authPasswordNoRecovery;
+
+  /// No description provided for @planModeOneMeal.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 한 끼'**
+  String get planModeOneMeal;
+
+  /// No description provided for @planModeWeek.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 주 식단'**
+  String get planModeWeek;
+
+  /// No description provided for @planDaysTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 주 며칠 해 먹나요?'**
+  String get planDaysTitle;
+
+  /// No description provided for @planDaysValue.
+  ///
+  /// In ko, this message translates to:
+  /// **'{days}일'**
+  String planDaysValue(int days);
+
+  /// No description provided for @planMealsThisWeek.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 주 집밥 {meals}끼'**
+  String planMealsThisWeek(int meals);
+
+  /// No description provided for @planBudget.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 주 장보기 예산: {amount}원 (참고용)'**
+  String planBudget(String amount);
+
+  /// No description provided for @planMainsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 주에 살 메인 재료를 골라 주세요'**
+  String get planMainsTitle;
+
+  /// No description provided for @planMainsHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'고른 재료로 요리를 추천해요. 양파·대파 같은 부재료는 요리를 고른 뒤 장보기에 더해져요.'**
+  String get planMainsHelp;
+
+  /// No description provided for @planInFridge.
+  ///
+  /// In ko, this message translates to:
+  /// **'냉장고에 있어요'**
+  String get planInFridge;
+
+  /// No description provided for @planCustomHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'목록에 없는 메인 재료'**
+  String get planCustomHint;
+
+  /// No description provided for @planAdd.
+  ///
+  /// In ko, this message translates to:
+  /// **'추가'**
+  String get planAdd;
+
+  /// No description provided for @planRequest.
+  ///
+  /// In ko, this message translates to:
+  /// **'요리 추천받기'**
+  String get planRequest;
+
+  /// No description provided for @planRequesting.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 주 식단을 짜고 있어요'**
+  String get planRequesting;
+
+  /// No description provided for @planChooseTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'만들 요리를 골라 주세요'**
+  String get planChooseTitle;
+
+  /// No description provided for @planSummary.
+  ///
+  /// In ko, this message translates to:
+  /// **'고른 요리 {dishes}개 · 이번 주 집밥 {meals}끼'**
+  String planSummary(int dishes, int meals);
+
+  /// No description provided for @planToBuy.
+  ///
+  /// In ko, this message translates to:
+  /// **'살 재료: {items}'**
+  String planToBuy(String items);
+
+  /// No description provided for @planNothingToBuy.
+  ///
+  /// In ko, this message translates to:
+  /// **'살 재료 없음'**
+  String get planNothingToBuy;
+
+  /// No description provided for @planDemoNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'예시 식단이에요 (데모 모드)'**
+  String get planDemoNote;
+
+  /// No description provided for @planReselect.
+  ///
+  /// In ko, this message translates to:
+  /// **'재료 다시 고르기'**
+  String get planReselect;
+
+  /// No description provided for @planGroupMeat.
+  ///
+  /// In ko, this message translates to:
+  /// **'고기'**
+  String get planGroupMeat;
+
+  /// No description provided for @planGroupSeafood.
+  ///
+  /// In ko, this message translates to:
+  /// **'해산물'**
+  String get planGroupSeafood;
+
+  /// No description provided for @planGroupEggBean.
+  ///
+  /// In ko, this message translates to:
+  /// **'달걀·콩'**
+  String get planGroupEggBean;
+
+  /// No description provided for @planGroupConvenience.
+  ///
+  /// In ko, this message translates to:
+  /// **'간편'**
+  String get planGroupConvenience;
+
+  /// No description provided for @planGroupNoodle.
+  ///
+  /// In ko, this message translates to:
+  /// **'면·떡'**
+  String get planGroupNoodle;
+
+  /// No description provided for @planGroupVegetable.
+  ///
+  /// In ko, this message translates to:
+  /// **'채소'**
+  String get planGroupVegetable;
+
+  /// No description provided for @planEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'추천할 요리가 없어요. 메인 재료를 바꿔 다시 시도해 주세요.'**
+  String get planEmpty;
+
+  /// No description provided for @recRetryIn.
+  ///
+  /// In ko, this message translates to:
+  /// **'{seconds}초 후 다시 시도'**
+  String recRetryIn(int seconds);
+
+  /// No description provided for @planShoppingOpen.
+  ///
+  /// In ko, this message translates to:
+  /// **'장보기 목록 보기'**
+  String get planShoppingOpen;
+
+  /// No description provided for @planShoppingTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'장보기 목록'**
+  String get planShoppingTitle;
+
+  /// No description provided for @planShoppingHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'장 보고 와서 실제로 산 것을 체크한 뒤 [냉장고에 넣기]를 눌러 주세요.'**
+  String get planShoppingHelp;
+
+  /// No description provided for @planAtHome.
+  ///
+  /// In ko, this message translates to:
+  /// **'집에 있어요'**
+  String get planAtHome;
+
+  /// No description provided for @planAtHomeSection.
+  ///
+  /// In ko, this message translates to:
+  /// **'집에 있다고 뺀 재료'**
+  String get planAtHomeSection;
+
+  /// No description provided for @planUndo.
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌리기'**
+  String get planUndo;
+
+  /// No description provided for @planStaplesNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'기본 양념({items})은 집에 있다고 보고 뺐어요.'**
+  String planStaplesNote(String items);
+
+  /// No description provided for @planCustomBoughtHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'목록에 없지만 산 재료'**
+  String get planCustomBoughtHint;
+
+  /// No description provided for @planPutInFridge.
+  ///
+  /// In ko, this message translates to:
+  /// **'냉장고에 넣기 ({count})'**
+  String planPutInFridge(int count);
+
+  /// No description provided for @planPutDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'냉장고에 {added}개를 넣고 {checked}개를 체크했어요.'**
+  String planPutDone(int added, int checked);
+
+  /// No description provided for @planBackToDishes.
+  ///
+  /// In ko, this message translates to:
+  /// **'요리 다시 고르기'**
+  String get planBackToDishes;
+
+  /// No description provided for @planShoppingEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'살 재료가 없어요. 냉장고에 있는 재료로 만들 수 있어요.'**
+  String get planShoppingEmpty;
+
+  /// No description provided for @planRecipe.
+  ///
+  /// In ko, this message translates to:
+  /// **'조리법 보기'**
+  String get planRecipe;
+
+  /// No description provided for @planRecipeNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 요리의 조리법을 만들지 못했어요. 다른 요리를 골라 주세요.'**
+  String get planRecipeNone;
+
+  /// No description provided for @cookedButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 이걸로 만들었어요'**
+  String get cookedButton;
+
+  /// No description provided for @cookedDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'내가 만든 요리에 저장했어요'**
+  String get cookedDone;
+
+  /// No description provided for @cookedSaveError.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장하지 못했어요. 다시 눌러 주세요.'**
+  String get cookedSaveError;
+
+  /// No description provided for @cookedListTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'내가 만든 요리'**
+  String get cookedListTitle;
+
+  /// No description provided for @cookedSearchHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'요리 이름으로 찾기'**
+  String get cookedSearchHint;
+
+  /// No description provided for @cookedEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 기록한 요리가 없어요. 레시피 아래 [오늘 이걸로 만들었어요]를 눌러 보세요.'**
+  String get cookedEmpty;
+
+  /// No description provided for @cookedNoMatch.
+  ///
+  /// In ko, this message translates to:
+  /// **'찾는 요리가 없어요.'**
+  String get cookedNoMatch;
+
+  /// No description provided for @cookedOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date}에 만들었어요'**
+  String cookedOn(String date);
+
+  /// No description provided for @shareTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 만든 요리: {title}'**
+  String shareTitle(String title);
+
+  /// No description provided for @shareAsk.
+  ///
+  /// In ko, this message translates to:
+  /// **'커뮤니티에 공유해 볼까요?'**
+  String get shareAsk;
+
+  /// No description provided for @shareAskBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'제목·재료·만드는 법을 채워 둘게요. 사진은 글쓰기 화면에서 고를 수 있어요.'**
+  String get shareAskBody;
+
+  /// No description provided for @shareYes.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유하기'**
+  String get shareYes;
+
+  /// No description provided for @shareLater.
+  ///
+  /// In ko, this message translates to:
+  /// **'나중에'**
+  String get shareLater;
+
+  /// No description provided for @shareIngredients.
+  ///
+  /// In ko, this message translates to:
+  /// **'[재료]'**
+  String get shareIngredients;
+
+  /// No description provided for @shareSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'[만드는 법]'**
+  String get shareSteps;
+
+  /// No description provided for @cookedShared.
+  ///
+  /// In ko, this message translates to:
+  /// **'커뮤니티에 올렸어요'**
+  String get cookedShared;
 }
 
 class _AppLocalizationsDelegate

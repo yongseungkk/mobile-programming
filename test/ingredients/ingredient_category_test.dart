@@ -69,9 +69,9 @@ void main() {
     final c = IngredientController(MemoryRepository());
     await tester.pumpWidget(MaterialApp(home: IngredientPage(controller: c)));
     await tester.pumpAndSettle();
-    // 기본 재료: 소금·설탕 → 조미료, 당근·무 → 채소
-    expect(find.text('조미료·양념 · 2'), findsOneWidget);
-    expect(find.text('채소 · 2'), findsOneWidget);
+    // 기본 재료: 소금·설탕·간장·식용유·후추 → 모두 조미료·양념
+    expect(find.text('조미료·양념 · 5'), findsOneWidget);
+    expect(find.text('채소 · 2'), findsNothing);
 
     await tester.tap(find.byTooltip('소금 관리'));
     await tester.pumpAndSettle();
@@ -83,7 +83,7 @@ void main() {
     await tester.tap(find.byKey(const Key('category-pick-other')));
     await tester.pumpAndSettle();
 
-    expect(find.text('조미료·양념 · 1'), findsOneWidget);
+    expect(find.text('조미료·양념 · 4'), findsOneWidget);
     // '기타'는 맨 아래 묶음이라 내려가서 확인한다.
     await tester.scrollUntilVisible(
       find.text('기타 · 1'),

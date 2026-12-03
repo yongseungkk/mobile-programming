@@ -28,6 +28,7 @@ class MyPageScreen extends StatefulWidget {
     this.accountName,
     this.onRenameAccount,
     this.onOpenSaved,
+    this.onOpenCooked,
   });
 
   final MyPageController controller;
@@ -42,6 +43,9 @@ class MyPageScreen extends StatefulWidget {
 
   /// '저장한 레시피' 숫자를 누르면 부른다. 즐겨찾기한 커뮤니티 글 목록을 연다. (도원 연결)
   final VoidCallback? onOpenSaved;
+
+  /// '요리한 메뉴' 숫자를 누르면 부른다. 내가 만든 요리 목록을 연다. (도원 연결, 2026-12-03)
+  final VoidCallback? onOpenCooked;
 
   @override
   State<MyPageScreen> createState() => _MyPageScreenState();
@@ -195,6 +199,8 @@ class _MyPageScreenState extends State<MyPageScreen> {
                             child: _StatTile(
                               tr.myStatCooked,
                               stats.cookedMeals,
+                              onTap: widget.onOpenCooked,
+                              tileKey: const Key('stat-cooked'),
                             ),
                           ),
                         ],
@@ -276,7 +282,8 @@ class _ProfileHeader extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              profile.bio,
+              // 기본 소개 문구는 영어 화면에서 번역해 보여 준다(도원 2026-12-03). 직접 쓴 소개는 그대로.
+              trValue(profile.bio),
               textAlign: TextAlign.center,
               style: const TextStyle(color: MyPageColors.muted, height: 1.45),
             ),
@@ -300,18 +307,19 @@ class _ProfileHeader extends StatelessWidget {
 }
 
 class _StatTile extends StatelessWidget {
-  const _StatTile(this.label, this.value, {this.onTap});
+  const _StatTile(this.label, this.value, {this.onTap, this.tileKey});
 
   final String label;
   final int? value;
   final VoidCallback? onTap;
+  final Key? tileKey;
 
   @override
   Widget build(BuildContext context) {
     final tap = onTap;
     if (tap == null) return _panel();
     return InkWell(
-      key: Key('stat-$label'),
+      key: tileKey ?? Key('stat-$label'),
       borderRadius: BorderRadius.circular(18),
       onTap: tap,
       child: _panel(),
@@ -490,12 +498,13 @@ class _RecommendationSheet extends StatelessWidget {
     'preferred_cuisines': tr.surveyCuisines,
     'favorite_dishes': tr.surveyFavorites,
     'cooking_skill': tr.surveySkill,
-    'budget_per_meal_krw': tr.surveyBudget,
+    'budget_per_week_krw': tr.surveyBudget,
     'food_adventurousness': tr.surveyAdventure,
     'dietary_goals': tr.surveyGoals,
     'allergens': tr.surveyAllergens,
     'foods_to_avoid': tr.surveyAvoid,
     'health_note': tr.surveyHealthNote,
+    'home_meals': tr.surveyHomeMeals,
   };
 
   String _displayValue(MapEntry<String, Object> answer) {
@@ -503,7 +512,7 @@ class _RecommendationSheet extends StatelessWidget {
     if (value is List<String>) return value.map(trValue).join(' · ');
     return switch (answer.key) {
       'age_years' => tr.myAgeValue('$value'),
-      'budget_per_meal_krw' => tr.myBudgetValue('$value'),
+      'budget_per_week_krw' => tr.myBudgetValue('$value'),
       'cooking_skill' || 'food_adventurousness' => tr.myScoreValue('$value'),
       _ => trValue(value.toString()),
     };
