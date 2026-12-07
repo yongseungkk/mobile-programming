@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cooking/l10n/l10n.dart';
+import '../core/app_theme.dart';
 import '../features/meal_plan/meal_plan.dart';
 import '../features/recommendation/recommendation.dart';
 import '../features/recommendation/ui/recipe_detail_screen.dart'
@@ -110,29 +111,35 @@ class _TeamRecommendationTabState extends State<TeamRecommendationTab> {
       SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-          child: SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<RecommendationMode>(
-              segments: [
-                ButtonSegment(
-                  value: RecommendationMode.oneMeal,
-                  label: Text(
-                    tr.planModeOneMeal,
-                    key: const Key('mode-one-meal'),
+          // 2026-12-07 디자인: 넓은 화면은 화면 여백(36)에 맞춰 왼쪽에 작게.
+          padding: AppTheme.isWide(context)
+              ? const EdgeInsets.fromLTRB(36, 20, 36, 0)
+              : const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: SizedBox(
+              width: AppTheme.isWide(context) ? 320 : double.infinity,
+              child: SegmentedButton<RecommendationMode>(
+                segments: [
+                  ButtonSegment(
+                    value: RecommendationMode.oneMeal,
+                    label: Text(
+                      tr.planModeOneMeal,
+                      key: const Key('mode-one-meal'),
+                    ),
                   ),
-                ),
-                ButtonSegment(
-                  value: RecommendationMode.weekPlan,
-                  label: Text(
-                    tr.planModeWeek,
-                    key: const Key('mode-meal-plan'),
+                  ButtonSegment(
+                    value: RecommendationMode.weekPlan,
+                    label: Text(
+                      tr.planModeWeek,
+                      key: const Key('mode-meal-plan'),
+                    ),
                   ),
-                ),
-              ],
-              selected: {_mode},
-              showSelectedIcon: false,
-              onSelectionChanged: (selection) => _setMode(selection.first),
+                ],
+                selected: {_mode},
+                showSelectedIcon: false,
+                onSelectionChanged: (selection) => _setMode(selection.first),
+              ),
             ),
           ),
         ),

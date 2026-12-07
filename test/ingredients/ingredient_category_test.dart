@@ -88,12 +88,8 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('기타 · 1'),
       200,
-      scrollable: find
-          .descendant(
-            of: find.byType(CustomScrollView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
+      // 2026-12-07 디자인 적용으로 화면 전체가 한 스크롤(ListView)이 됐다.
+      scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('기타 · 1'), findsOneWidget);
     expect(find.text('분류를 바꾸고 저장했어요.'), findsOneWidget);

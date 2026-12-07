@@ -145,11 +145,9 @@ def validate_request(data):
             if identifier in ids:
                 raise ValueError('duplicate id')
             ids.add(identifier)
-            expiry = item.get('expiresOn')
-            if expiry is not None and date(expiry) < today:
-                continue
+            # 유통기한(expiresOn)은 쓰지 않는다(2026-12-03 기능 삭제). 예전 앱이 보내도 무시한다.
             ingredients.append({'id': identifier, 'name': text(item['name'], 60),
-                'quantity': text(item['quantity'], 60), 'expiresOn': expiry})
+                'quantity': text(item['quantity'], 60)})
         if not ingredients and not plan and not target:
             raise ValueError('no usable ingredients')
         raw_survey = data['survey']
@@ -343,14 +341,13 @@ stock, garnishes or substitutions. Consider synonyms and hidden ingredients. If 
 survey.allergyRelatedFoods, when present, lists common foods that contain the user's allergens
 (e.g. tofu, soy sauce and doenjang for soy). Never use any of them, even in small amounts.
 Disliked ingredients must also be excluded. Honor maxMinutes (including preparation) and servings.
-Prefer the supplied cuisine, spice and skill preferences. Use soon-expiring pantry items first where suitable.
-Never use expired food. A date alone cannot prove food safe: advise checking storage condition.
+Prefer the supplied cuisine, spice and skill preferences.
 Each recipe must use at least one supplied ingredient. pantryId must exactly match its supplied id;
 for a matched id copy the original ingredient name exactly. Use null for every missing ingredient,
 including condiments, oil, water. Never claim a missing ingredient is owned. Consider supplied quantities:
 if amount is insufficient, explain the extra amount needed in tips. Include every ingredient used in steps.
 Give clear beginner steps, safe handling and thorough cooking guidance. No medical claims or allergy guarantees.
-Do not invent precise shelf-life extensions. If no feasible recipe satisfies all constraints return {\"recipes\":[]}.
+If no feasible recipe satisfies all constraints return {\"recipes\":[]}.
 The reason should briefly explain actual pantry/preference fit. Do not include markdown fences.
 Optional survey fields, when present: favoriteDishes are dishes the user enjoys (prefer similar ones);
 budgetPerWeekKrw is the user's rough grocery budget for the whole week in KRW: use it only as a direction

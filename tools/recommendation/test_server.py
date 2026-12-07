@@ -12,8 +12,8 @@ import server
 
 def request():
     return {'today': '2026-11-26', 'ingredients': [
-        {'id': 'egg', 'name': '달걀', 'quantity': '4개', 'expiresOn': '2026-11-27'},
-        {'id': 'old', 'name': '우유', 'quantity': '1개', 'expiresOn': '2026-11-25'}],
+        {'id': 'egg', 'name': '달걀', 'quantity': '4개'},
+        {'id': 'milk', 'name': '우유', 'quantity': '1개'}],
         'survey': {'allergies': [], 'dislikes': [], 'preferredCuisines': ['한식'],
                    'diet': '제한 없음', 'spiceLevel': '순한 맛', 'skillLevel': '초보', 'maxMinutes': 20, 'servings': 1},
         'maxMinutes': 20, 'servings': 1, 'note': '담백한 요리'}
@@ -27,11 +27,26 @@ def result():
 
 
 class ServerTests(unittest.TestCase):
-    def test_expired_is_removed_without_mutating_input(self):
+    def test_ingredients_kept_without_mutating_input(self):
         data = request()
         normalized = server.validate_request(data)
-        self.assertEqual([i['id'] for i in normalized['ingredients']], ['egg'])
+        self.assertEqual(normalized['ingredients'], [
+            {'id': 'egg', 'name': '달걀', 'quantity': '4개'},
+            {'id': 'milk', 'name': '우유', 'quantity': '1개'}])
         self.assertEqual(len(data['ingredients']), 2)
+
+    def test_expires_on_from_old_apps_is_ignored(self):
+        # 유통기한 기능은 뺐다(2026-12-03). 예전 앱이 보내도 재료를 빼지 않고 AI에도 넘기지 않는다.
+        data = request()
+        data['ingredients'][1]['expiresOn'] = '2026-11-25'
+        data['ingredients'][0]['expiresOn'] = 'not-a-date'
+        normalized = server.validate_request(data)
+        self.assertEqual([i['id'] for i in normalized['ingredients']], ['egg', 'milk'])
+        self.assertTrue(all('expiresOn' not in i for i in normalized['ingredients']))
+
+    def test_prompts_do_not_mention_expiry(self):
+        for p in (server.SYSTEM_PROMPT, server.MEAL_PLAN_PROMPT):
+            self.assertIsNone(re.search(r'expir|shelf-life|A date alone', p, re.I))
 
     def test_reject_invalid_request_fields(self):
         for key, value in [('maxMinutes', True), ('servings', 0), ('ingredients', []), ('today', '2026-02-30'), ('note', 'x'*501)]:
@@ -82,7 +97,7 @@ class ServerTests(unittest.TestCase):
 
     def test_soy_allergy_removes_tofu_recipe_only(self):
         data = request()
-        data['ingredients'].append({'id': 'tofu', 'name': '두부', 'quantity': '1모', 'expiresOn': None})
+        data['ingredients'].append({'id': 'tofu', 'name': '두부', 'quantity': '1모'})
         data['survey']['allergies'] = ['대두']
         normalized = server.validate_request(data)
         self.assertIn('두부', normalized['survey']['allergyRelatedFoods'])
@@ -212,7 +227,7 @@ class ServerTests(unittest.TestCase):
 
     def test_swapped_pantry_ids_are_fixed_by_name(self):
         # 2026-12-03 실제 확인: AI가 감자에 달걀 번호를 붙여 답 전체가 502 → 이름으로 바로잡기
-        data = request(); data['ingredients'].append({'id': 'potato', 'name': '감자', 'quantity': '2개', 'expiresOn': None})
+        data = request(); data['ingredients'].append({'id': 'potato', 'name': '감자', 'quantity': '2개'})
         req = server.validate_request(data)
         r = result()
         r['recipes'][0]['ingredients'] = [

@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../../core/app_theme.dart';
+
 import 'food_survey_screen.dart';
 import 'my_page_controller.dart';
 import 'my_page_data.dart';
@@ -29,6 +31,8 @@ class MyPageScreen extends StatefulWidget {
     this.onRenameAccount,
     this.onOpenSaved,
     this.onOpenCooked,
+    this.loginId,
+    this.onLogout,
   });
 
   final MyPageController controller;
@@ -46,6 +50,12 @@ class MyPageScreen extends StatefulWidget {
 
   /// '요리한 메뉴' 숫자를 누르면 부른다. 내가 만든 요리 목록을 연다. (도원 연결, 2026-12-03)
   final VoidCallback? onOpenCooked;
+
+  /// 계정 카드에 보여 줄 로그인 아이디(2026-12-07 디자인). 없으면 안 보여 준다.
+  final String? loginId;
+
+  /// 아래 [로그아웃](2026-12-07 디자인). 없으면 버튼이 없다.
+  final VoidCallback? onLogout;
 
   @override
   State<MyPageScreen> createState() => _MyPageScreenState();
@@ -104,139 +114,141 @@ class _MyPageScreenState extends State<MyPageScreen> {
     messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
+  // FreshPlate 디자인(2026-12-07, PDF 12쪽): "마이페이지" 머리, [계정]·[취향] 카드 나란히,
+  // 아래 기록 숫자(즐겨찾기·내 글·만든 요리), 추천 정보, [로그아웃].
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
-    final stats = widget.stats;
     final onOpenSettings = widget.onOpenSettings;
+    final wide = AppTheme.isWide(context);
     return Scaffold(
-      backgroundColor: MyPageColors.background,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: MyPageColors.background,
-        foregroundColor: MyPageColors.ink,
-        centerTitle: false,
-        toolbarHeight: 66,
-        titleSpacing: 20,
-        scrolledUnderElevation: 0,
-        title: Text(
-          tr.navMyPage,
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -.7,
-          ),
-        ),
-        actions: [
-          if (onOpenSettings != null)
-            Padding(
-              padding: const EdgeInsets.only(right: 10),
-              child: IconButton(
-                onPressed: onOpenSettings,
-                tooltip: tr.settingsTitle,
-                icon: const Icon(Icons.settings_outlined),
-              ),
-            ),
-        ],
-      ),
       body: SafeArea(
-        top: false,
         child: ListenableBuilder(
           listenable: controller,
           builder: (context, _) {
             final data = controller.data;
+            final header = PageHeader(
+              title: tr.navMyPage,
+              trailing: onOpenSettings == null
+                  ? null
+                  : IconButton(
+                      onPressed: onOpenSettings,
+                      tooltip: tr.settingsTitle,
+                      icon: const Icon(Icons.settings_outlined),
+                    ),
+            );
+            final padding = EdgeInsets.fromLTRB(
+              wide ? 36 : 16,
+              wide ? 28 : 12,
+              wide ? 36 : 16,
+              32,
+            );
             if (data == null) {
-              return Center(
-                child: controller.loadError == null
-                    ? const CircularProgressIndicator()
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(tr.myLoadError),
-                          TextButton(
-                            onPressed: controller.load,
-                            child: Text(tr.commonRetry),
+              return ListView(
+                padding: padding,
+                children: [
+                  header,
+                  Center(
+                    child: controller.loadError == null
+                        ? const CircularProgressIndicator()
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(tr.myLoadError),
+                              TextButton(
+                                onPressed: controller.load,
+                                child: Text(tr.commonRetry),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                  ),
+                ],
               );
             }
             final survey = data.survey;
             final hasAnswers = survey != null && !survey.isEmpty;
-            return Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 540),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 13, 20, 28),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+            void openSurvey() => _openEditor(
+              context,
+              FoodSurveyScreen(initial: survey, onSave: controller.saveSurvey),
+            );
+            final stats = widget.stats;
+            return SingleChildScrollView(
+              padding: padding,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  header,
+                  WideSplit(
+                    left: _AccountCard(
+                      profile: _shownProfile(data.profile),
+                      loginId: widget.loginId,
+                      onEdit: () => _openProfile(context, data.profile),
+                    ),
+                    right: _PreferencesCard(
+                      survey: survey,
+                      hasAnswers: hasAnswers,
+                      onEdit: openSurvey,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _ProfileHeader(
-                        profile: _shownProfile(data.profile),
-                        onEdit: () => _openProfile(context, data.profile),
-                      ),
-                      const SizedBox(height: 24),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: _StatTile(
-                              tr.myStatSaved,
-                              stats.savedRecipes,
-                              onTap: widget.onOpenSaved,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _StatTile(
-                              tr.myStatWritten,
-                              stats.writtenRecipes,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _StatTile(
-                              tr.myStatCooked,
-                              stats.cookedMeals,
-                              onTap: widget.onOpenCooked,
-                              tileKey: const Key('stat-cooked'),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 28),
-                      MyPageSectionTitle(tr.myRecommendSection),
-                      const SizedBox(height: 11),
-                      _SurveyCard(
-                        hasAnswers: hasAnswers,
-                        onOpen: () => _openEditor(
-                          context,
-                          FoodSurveyScreen(
-                            initial: survey,
-                            onSave: controller.saveSurvey,
-                          ),
+                      Expanded(
+                        child: _StatTile(
+                          tr.myStatSaved,
+                          stats.savedRecipes,
+                          onTap: widget.onOpenSaved,
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      _RecommendationTile(
-                        hasAnswers: hasAnswers,
-                        onOpen: () => showModalBottomSheet<void>(
-                          context: context,
-                          useSafeArea: true,
-                          isScrollControlled: true,
-                          showDragHandle: true,
-                          backgroundColor: MyPageColors.card,
-                          constraints: const BoxConstraints(maxWidth: 540),
-                          builder: (_) => _RecommendationSheet(
-                            answers:
-                                survey?.toRecommendationContext() ?? const {},
-                          ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _StatTile(
+                          tr.myStatWritten,
+                          stats.writtenRecipes,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _StatTile(
+                          tr.myStatCooked,
+                          stats.cookedMeals,
+                          onTap: widget.onOpenCooked,
+                          tileKey: const Key('stat-cooked'),
                         ),
                       ),
                     ],
                   ),
-                ),
+                  const SizedBox(height: 24),
+                  _RecommendationTile(
+                    hasAnswers: hasAnswers,
+                    onOpen: () => showModalBottomSheet<void>(
+                      context: context,
+                      useSafeArea: true,
+                      isScrollControlled: true,
+                      showDragHandle: true,
+                      backgroundColor: Colors.white,
+                      constraints: const BoxConstraints(maxWidth: 540),
+                      builder: (_) => _RecommendationSheet(
+                        answers: survey?.toRecommendationContext() ?? const {},
+                      ),
+                    ),
+                  ),
+                  if (widget.onLogout != null) ...[
+                    const SizedBox(height: 40),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: SizedBox(
+                        width: 260,
+                        child: OutlinedButton(
+                          key: const Key('my-logout'),
+                          onPressed: widget.onLogout,
+                          child: Text(tr.commonLogout),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             );
           },
@@ -246,62 +258,140 @@ class _MyPageScreenState extends State<MyPageScreen> {
   }
 }
 
-class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({required this.profile, required this.onEdit});
+/// 디자인의 카드 안 작은 회색 이름 + 큰 값.
+Widget _labeled(String label, String value) => Padding(
+  padding: const EdgeInsets.only(bottom: 18),
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(label, style: const TextStyle(color: AppTheme.muted, fontSize: 13)),
+      const SizedBox(height: 6),
+      Text(value, style: const TextStyle(fontSize: 17)),
+    ],
+  ),
+);
+
+/// [계정] 카드: 사진·닉네임·아이디·소개, [프로필 수정].
+class _AccountCard extends StatelessWidget {
+  const _AccountCard({
+    required this.profile,
+    required this.onEdit,
+    this.loginId,
+  });
 
   final UserProfile profile;
+  final String? loginId;
   final VoidCallback onEdit;
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
+  Widget build(BuildContext context) => SectionCard(
+    key: const Key('my-account-card'),
+    title: tr.myAccount,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: MyPageColors.card,
-            border: Border.all(color: MyPageColors.line),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: MyPageAvatar(photoBytes: profile.photoBytes, size: 86),
-          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _labeled(tr.fieldNickname, profile.nickname),
+                  if (loginId != null) _labeled(tr.fieldLoginId, loginId!),
+                  if (profile.bio.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 18),
+                      child: Text(
+                        // 기본 소개 문구는 영어 화면에서 번역해 보여 준다(도원 2026-12-03).
+                        trValue(profile.bio),
+                        style: const TextStyle(
+                          color: AppTheme.muted,
+                          height: 1.45,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            MyPageAvatar(photoBytes: profile.photoBytes, size: 64),
+          ],
         ),
         const SizedBox(height: 12),
-        Text(
-          profile.nickname,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: MyPageColors.ink,
-            fontSize: 23,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -.65,
-          ),
-        ),
-        if (profile.bio.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              // 기본 소개 문구는 영어 화면에서 번역해 보여 준다(도원 2026-12-03). 직접 쓴 소개는 그대로.
-              trValue(profile.bio),
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: MyPageColors.muted, height: 1.45),
-            ),
-          ),
-        const SizedBox(height: 9),
-        OutlinedButton.icon(
-          onPressed: onEdit,
-          style: OutlinedButton.styleFrom(
-            backgroundColor: MyPageColors.card,
-            foregroundColor: MyPageColors.ink,
-            side: const BorderSide(color: MyPageColors.line),
-            padding: const EdgeInsets.symmetric(horizontal: 15),
-            minimumSize: const Size(0, 38),
-          ),
-          icon: const Icon(Icons.edit_outlined, size: 16),
-          label: Text(tr.profileEdit),
-        ),
+        OutlinedButton(onPressed: onEdit, child: Text(tr.profileEdit)),
       ],
+    ),
+  );
+}
+
+/// [취향] 카드: 알레르기·요리 실력, [설문 수정](답이 없으면 [설문 시작]).
+class _PreferencesCard extends StatelessWidget {
+  const _PreferencesCard({
+    required this.survey,
+    required this.hasAnswers,
+    required this.onEdit,
+  });
+
+  final FoodSurvey? survey;
+  final bool hasAnswers;
+  final VoidCallback onEdit;
+
+  String _skill(int? score) {
+    if (score == null) return tr.recNone;
+    if (score <= 3) return trValue('초보');
+    if (score <= 7) return trValue('보통');
+    return trValue('익숙함');
+  }
+
+  Widget _row(String label, String value) => Padding(
+    padding: const EdgeInsets.only(bottom: 20),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 170,
+          child: Text(
+            label,
+            style: const TextStyle(color: AppTheme.muted, fontSize: 14),
+          ),
+        ),
+        Expanded(child: Text(value, style: const TextStyle(fontSize: 16))),
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final s = survey;
+    return SectionCard(
+      key: const Key('my-preferences-card'),
+      title: tr.myPreferences,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!hasAnswers)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Text(
+                tr.mySurveyStartDesc,
+                style: const TextStyle(color: AppTheme.muted, height: 1.45),
+              ),
+            ),
+          _row(
+            tr.myAllergies,
+            s == null || s.allergens.isEmpty
+                ? tr.recNone
+                : s.allergens.map(trValue).join(', '),
+          ),
+          _row(tr.myCookingLevel, _skill(s?.cookingSkill)),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: onEdit,
+            child: Text(hasAnswers ? tr.mySurveyEdit : tr.mySurveyStart),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -320,7 +410,7 @@ class _StatTile extends StatelessWidget {
     if (tap == null) return _panel();
     return InkWell(
       key: tileKey ?? Key('stat-$label'),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppTheme.radius),
       onTap: tap,
       child: _panel(),
     );
@@ -353,87 +443,6 @@ class _StatTile extends StatelessWidget {
   }
 }
 
-class _SurveyCard extends StatelessWidget {
-  const _SurveyCard({required this.hasAnswers, required this.onOpen});
-
-  final bool hasAnswers;
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: MyPageColors.peach,
-        borderRadius: BorderRadius.circular(21),
-        border: Border.all(color: const Color(0xFFF1D7C2)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(17),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      MyPageSectionTitle(tr.surveyTitle),
-                      const SizedBox(height: 5),
-                      Text(
-                        hasAnswers ? tr.mySurveyEditDesc : tr.mySurveyStartDesc,
-                        style: const TextStyle(
-                          color: MyPageColors.muted,
-                          fontSize: 14,
-                          height: 1.45,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 13),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF4D4BA),
-                    borderRadius: BorderRadius.circular(17),
-                  ),
-                  child: const SizedBox.square(
-                    dimension: 60,
-                    child: Icon(
-                      Icons.soup_kitchen_outlined,
-                      size: 32,
-                      color: MyPageColors.accent,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: onOpen,
-              style: FilledButton.styleFrom(
-                backgroundColor: MyPageColors.accent,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(0, 43),
-                padding: const EdgeInsets.fromLTRB(15, 0, 12, 0),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(hasAnswers ? tr.mySurveyEdit : tr.mySurveyStart),
-                  const SizedBox(width: 7),
-                  const Icon(Icons.arrow_forward_rounded, size: 17),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _RecommendationTile extends StatelessWidget {
   const _RecommendationTile({required this.hasAnswers, required this.onOpen});
 
@@ -443,7 +452,7 @@ class _RecommendationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final border = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppTheme.radius),
       side: const BorderSide(color: MyPageColors.line),
     );
     return Material(
@@ -455,8 +464,8 @@ class _RecommendationTile extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
         leading: DecoratedBox(
           decoration: BoxDecoration(
-            color: const Color(0xFFF5EDE1),
-            borderRadius: BorderRadius.circular(11),
+            color: AppTheme.greenSoft,
+            borderRadius: BorderRadius.circular(AppTheme.radius),
           ),
           child: const SizedBox.square(
             dimension: 40,

@@ -57,6 +57,8 @@ void main() {
     'confirmation-required signup stays signed out and offers login',
     (tester) async {
       await open(tester);
+      // 2026-12-07 디자인: 카드가 길어져 [회원가입] 버튼이 화면 아래에 있다.
+      await tester.ensureVisible(find.byKey(const Key('auth-mode')));
       await tester.tap(find.byKey(const Key('auth-mode')));
       await tester.pumpAndSettle();
       await credentials(tester);

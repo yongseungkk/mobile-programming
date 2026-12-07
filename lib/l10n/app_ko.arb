@@ -1,6 +1,6 @@
 {
   "@@locale": "ko",
-  "appTitle": "Cooking · 오늘의 부엌",
+  "appTitle": "FreshPlate",
   "settingsLanguage": "언어",
   "validateEmailRequired": "이메일을 입력해 주세요.",
   "validateEmailInvalid": "올바른 이메일 주소를 입력해 주세요.",
@@ -54,6 +54,8 @@
   "authLogin": "로그인",
   "authSwitchToLogin": "이미 계정이 있나요? 로그인",
   "authSwitchToSignup": "처음 오셨나요? 회원가입",
+  "authNoAccount": "아직 계정이 없나요?",
+  "authCreateAccount": "계정 만들기",
   "authCheckEmailTitle": "인증 메일을 확인해 주세요",
   "authCheckEmailBody": "{email}\n\n받은 메일의 인증 링크를 눌러 주세요.\n이메일 확인을 마친 뒤 로그인할 수 있어요.",
   "@authCheckEmailBody": {
@@ -99,6 +101,11 @@
     }
   },
   "communityTitle": "우리의 부엌",
+  "communityAllPosts": "전체 글",
+  "communityMyPosts": "내 글",
+  "communityColAuthor": "작성자",
+  "communityColDate": "날짜",
+  "communityNoMine": "아직 내가 쓴 글이 없어요.",
   "communitySubtitle": "맛있었던 한 끼와 작은 요리 팁을 나눠 보세요.",
   "communityPromptTitle": "오늘은 어떤 요리를 했나요?",
   "communityPromptBody": "대단하지 않아도 좋아요. 당신의 이야기를 기다려요.",
@@ -177,6 +184,19 @@
   "ingSaved": "기기에 저장됐어요.",
   "ingNoneChecked": "체크한 재료가 없어요. 전체 목록에서 재료를 체크해 주세요.",
   "ingEmpty": "아직 재료가 없어요. 위에서 식재료를 추가해 주세요.",
+  "ingSelectedTitle": "고른 재료",
+  "ingNoneSelected": "고른 재료가 없어요.",
+  "ingSelectedCount": "{count}개 선택",
+  "@ingSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ingGetRecipes": "메뉴 추천받기",
+  "ingCheckedNote": "체크한 재료로 메뉴를 추천해요.",
+  "ingAutoSaveNote": "바뀐 내용은 자동으로 저장돼요.",
   "ingManage": "{name} 관리",
   "@ingManage": {
     "placeholders": {
@@ -256,6 +276,10 @@
   "myLoadError": "마이페이지를 불러오지 못했어요.",
   "myStatSaved": "즐겨찾기한 글",
   "myStatWritten": "내가 쓴 글",
+  "myAccount": "계정",
+  "myPreferences": "취향",
+  "myAllergies": "알레르기",
+  "myCookingLevel": "요리 실력",
   "myStatCooked": "요리한 메뉴",
   "myRecommendSection": "맞춤 메뉴 추천",
   "profileEdit": "프로필 수정",
@@ -443,16 +467,6 @@
   },
   "recManage": "관리",
   "recNoIngredients": "저장된 재료가 없어요. 재료 관리에서 추가해 주세요.",
-  "recExpired": " · 기한 지남",
-  "recExpiresToday": " · 오늘까지",
-  "recExpiredExcluded": "기한이 지난 재료 {count}개는 추천 요청에서 제외해요.",
-  "@recExpiredExcluded": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recNoSurvey": "아직 저장된 설문이 없어요.",
   "recAllergies": "알레르기: {list}",
   "@recAllergies": {
@@ -524,8 +538,6 @@
   "ctxIngredientName": "재료명",
   "ctxRemoveIngredient": "재료 삭제",
   "ctxQuantity": "보유량 (예: 2개, 200g)",
-  "ctxAddExpiry": "기한 등록 (선택)",
-  "ctxClearExpiry": "기한 지우기",
   "ctxAddIngredient": "재료 추가",
   "ctxPreferences": "나의 취향",
   "ctxAllergies": "알레르기",
@@ -559,6 +571,7 @@
   "editorAddPhoto": "사진 추가",
   "editorChangePhoto": "사진 바꾸기",
   "editorRemovePhoto": "사진 빼기",
+  "editorPhotoOptional": "사진 (선택)",
   "editorPhotoError": "사진을 불러오지 못했어요. 다른 사진을 골라 주세요.",
   "postPhoto": "글 사진",
   "postLike": "좋아요",

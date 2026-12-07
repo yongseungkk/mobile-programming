@@ -40,6 +40,9 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
+    // 2026-12-07 디자인: 카드가 커져 반쯤만 보일 수 있어 완전히 보이게 한다.
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
     await tester.tap(card);
     await tester.pumpAndSettle();
     expect(find.text('오늘의 레시피'), findsOneWidget);
@@ -76,6 +79,9 @@ void main() {
       250,
       scrollable: find.byType(Scrollable).first,
     );
+    // 2026-12-07 디자인: 버튼이 반쯤만 보일 수 있어 완전히 보이게 한다.
+    await tester.ensureVisible(find.byKey(const Key('recommend-button')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('recommend-button')));
     await tester.pumpAndSettle();
     expect(c.phase, RecommendationPhase.failure);
@@ -124,6 +130,9 @@ void main() {
       250,
       scrollable: find.byType(Scrollable).first,
     );
+    // 2026-12-07 디자인: 버튼이 반쯤만 보일 수 있어 완전히 보이게 한다.
+    await tester.ensureVisible(find.byKey(const Key('recommend-button')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('recommend-button')));
     await tester.pumpAndSettle();
     expect(c.phase, RecommendationPhase.success);

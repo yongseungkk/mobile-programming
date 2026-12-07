@@ -1,5 +1,55 @@
 # WORKLOG — 작업 과정 기록 (최신이 위)
 
+## 2026-12-07 · 원본 예전 APK 정리 + GitHub 폴더 복사(기록만)
+- 요청: "그것도 휴지통으로 보내줘 그리고 github연결 폴더에 복사만 해줘"
+- 휴지통: 원본 output의 `cooking-release-2026-12-02-v2.apk`, `cooking-release-2026-12-03.apk` → output에는 `cooking-release-2026-12-07.apk`만 남음
+- 복사: 원본과 GitHub 폴더를 비교하니 다른 파일은 `docs/WORKLOG.md` 하나뿐 → 이 파일만 복사. 커밋·푸시는 도원
+
+## 2026-12-07 · 복사 상태 다시 확인 (코드 수정 없음)
+- 요청: "지금 여기까지 진행했는데 확인해줘" + "APK에 비밀 키가 없으면 LLM·Supabase를 제대로 쓸 수 있나"
+- GitHub 폴더: 원격 main에 새 커밋 없음(HEAD=origin/main=817b182). git status 50줄 = 바뀜 47 + 새 파일 2(test/design_layout_test.dart, output/cooking-release-2026-12-07.apk) + **지워짐 1(output/cooking-release-2026-12-03.apk)**. 바뀜·새 파일 49개는 원본과 바이트까지 같음, 원본에서 바뀌었는데 안 복사된 파일 없음(lib·test·supabase·android/app/src/main·README·pubspec 등)
+- 예전 APK(12-03): 앞 기록은 "지우지 않음"이었지만 지금은 휴지통에 있음(지운 시각 12-07 오후 2:37, 원래 위치 GitHub 폴더 output). `git add -A`로 커밋하면 GitHub에서도 지워짐 → 도원 결정 "예전 APK는 지워줘": 지운 상태 그대로 두고 커밋 때 같이 지우기로 함(휴지통에서 영구 삭제는 안 함)
+- 확인: GitHub 폴더 analyze 오류·경고 0(안내 79), 원본 flutter test 226개 통과, recipe_cost_view.dart·features.zip 없음, 유통기한은 설명 주석만 남음(로그인 세션 isExpired는 다른 것)
+- 새 APK 검사: OpenRouter 키·배포 토큰·service_role 없음. 공개 키(sb_publishable_)·Supabase 주소·함수 경로(…/functions/v1 + /recommendations) 있음. "sb_secret_" 글자는 Supabase 라이브러리가 키 종류를 구분하는 접두어 상수(supabase-2.16.5 api_key.dart)일 뿐 실제 키 아님
+
+## 2026-12-07 · GitHub 폴더로 복사(디자인·유통기한 삭제·새 APK)
+- 요청: "복사까지만 해줘"(커밋·푸시는 도원)
+- 확인: 복사 전 GitHub를 받아 봄(fetch) → main에 새 커밋 없음, GitHub 폴더에 커밋 안 된 변경 없음
+- README: APK 이름을 `cooking-release-2026-12-07.apk`로, 맨 위에 FreshPlate 디자인 설명 추가
+- 복사: 원본과 다른 파일 + `output/cooking-release-2026-12-07.apk`. 예전 `output/cooking-release-2026-12-03.apk`는 git에 올라간 파일이라 지우지 않음(도원 확인 필요)
+
+## 2026-12-07 14시 · FreshPlate 디자인 APK 빌드
+- 요청: "APK 빌드해줘"
+- 방법: 원본 → `C:\build-tmp\cooking` 맞춰 복사(robocopy /MIR) → `flutter build apk --release` 248초, 성공
+- 결과: `output/cooking-release-2026-12-07.apk` (57,152,091바이트). 빌드 기록 `tmp/apk-release-build-2026-12-07.log`
+- 점검: OpenRouter 키·배포 토큰 없음, publishable 키 있음, 안드로이드 앱 이름 FreshPlate
+- 다음: 태블릿 설치·확인(가로 화면 세로 메뉴, 로그인 뒤 화면들) → GitHub 폴더 복사(README의 APK 파일 이름도 바꿔야 함)
+
+## 2026-12-07 · FreshPlate 디자인 적용 (DECISIONS 2026-12-07)
+- 요청: GitHub `모프-디자인` 브랜치의 디자인 PDF를 그대로 앱에 적용(배치까지, 이름 FreshPlate, 사진 인식 제외)
+- 확인: PDF는 용승(yongseungkk)이 12/03 웹 업로드로 올림, 도원 push 아님. main에는 없음
+- 순서(화면마다 테스트 먼저): 테마·이름 → 왼쪽 세로 메뉴 → 로그인 → 재료 → 추천·레시피 → 탭별 화면 이동 → 커뮤니티 목록·글·글쓰기 → 마이페이지·설문
+- 새 테스트: `test/design_layout_test.dart`(이름·색, 가로 세로 메뉴/좁은 화면 아래 탭, 로그인 카드, 재료 오른쪽 칸 → 추천 이동, 글 열어도 메뉴 유지·뒤로가기, 마이페이지 카드·로그아웃)
+- 고친 기존 테스트: 화면이 길어져 버튼이 화면 밖으로 간 곳에 스크롤(ensureVisible) 추가 — auth_flow, login_id, recommendation_connection, screen, community_social, ingredient_category(스크롤 영역 찾는 방법만)
+- 웹 미리보기: 로그인 화면은 확인. 로그인 뒤 화면은 테스트 계정 비밀번호 읽기가 자동 승인 검사에 막혀, 실제 글꼴로 테스트 캡처(tmp/shots)로 확인
+- 결과: flutter test 226개 통과
+
+## 2026-12-03 · 유통기한 기능 통째로 삭제 (DECISIONS·EXPERIMENTS #24)
+- 요청: "개선으로 남기지 말고 유통기한 부분을 싹 빼줘"
+- 서버: `logic.ts`·`server.py` 안내문 3줄 삭제, expiresOn 읽기·기한 지난 재료 빼기 삭제(보내와도 무시). `request.json` 예시도 정리
+- 앱: `cooking_context.dart` 재료 모델에서 expiresOn·daysLeft·isExpired 삭제(예전 저장값은 읽을 때 버림), 추천 컨트롤러 expiredCount 삭제, 추천 화면 D-n·"기한 지남" 표시와 안내 삭제, 식단 요청의 기한 거르기 삭제, 예시 화면 날짜 선택 삭제, 예시 재료 날짜 삭제, 문구 5개(ko·en) 삭제 후 gen-l10n
+- 테스트 먼저: 함수·파이썬·앱 테스트를 바꿔 실패 확인 → 고친 뒤 flutter 219, 함수 44, 파이썬 41 통과, analyze 오류·경고 0
+- 실제 AI 2번(무료): 유통기한 문장 없음. 한국어는 라면 3개가 나옴(종류 다양성 어김, 이번 변경과 무관)
+- 남겨 둔 것: README "해결하려는 문제"의 유통기한 줄(팀 기획 문장), 예전 실험 스크립트(tools/recommendation/*_test.py, GitHub 제외)의 'expiresOn': None — 서버가 무시
+- 배포: 도원 허락("배포해줘") 뒤 재배포 성공. 배포본(handler·logic·index)=로컬, 배포본의 expir 글자는 "expiresOn은 쓰지 않는다" 주석 1곳뿐, 토큰 없이 401
+- 다음: GitHub 폴더 복사, APK는 실제 화면 차이가 없어 다시 안 만들어도 됨(예시 화면만 바뀜)
+
+## 2026-12-03 · AI 추천 방식 설명 + 실제 확인(EXPERIMENTS #23)
+- 요청: 추천이 어떻게 되는지 설명, 임의 재료로 직접 테스트
+- 확인: 실제 앱 냉장고(용승 재료 화면)에는 유통기한 입력이 없음 → `team_context_mapper.dart`가 expiresOn을 안 보냄. 유통기한은 예시 화면(demo)·예시 재료에만 있음. 안내문의 "유통기한 가까운 재료 먼저"는 지금 쓰이지 않음
+- 테스트: 로컬 서버로 무료 모델 4번(실수로 AI 전 400 4번 포함, AI 호출은 4번). 결과는 EXPERIMENTS #23
+- 코드 변경 없음. 결정 대기: 유통기한 입력 추가 vs 안내문에서 유통기한 줄 빼기, 다시 물을 때 1개만 오는 것
+
 ## 2026-12-03 · GitHub 폴더에 APK·문서 복사
 - 요청: "깃허브 폴더에 복사해줘" → 도중에 "apk도 github에 올려"
 - 복사: 지난 복사 뒤 바뀐 문서(OVERVIEW·WORKLOG·DECISIONS·README)와 `output/cooking-release-2026-12-03.apk`

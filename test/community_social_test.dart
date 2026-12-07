@@ -51,6 +51,7 @@ void main() {
     // 남의 글에는 '이웃의 한 끼' 표시
     expect(find.text('이웃의 한 끼'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const Key('post-like')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('post-like')));
     await tester.pumpAndSettle();
     expect(find.text('좋아요 1'), findsOneWidget);
@@ -88,6 +89,8 @@ void main() {
 
     // 빈 댓글은 보내지 않는다.
     await tester.ensureVisible(find.byKey(const Key('comment-send')));
+    // 2026-12-07 디자인: 글 화면이 길어져 스크롤 뒤 다시 그려야 버튼 위치가 맞다.
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('comment-send')));
     await tester.pumpAndSettle();
     expect(posts.commentList.length, 1);
@@ -169,6 +172,9 @@ void main() {
     expect(find.text('새이름'), findsOneWidget);
 
     // 즐겨찾기한 글을 누르면 즐겨찾기 목록이 열린다.
+    // 2026-12-07 디자인: 숫자 칸이 계정·취향 카드 아래로 내려가 화면 밖에 있을 수 있다.
+    await tester.ensureVisible(find.text('즐겨찾기한 글'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('즐겨찾기한 글'));
     await settleWithRealAsync(tester);
     expect(find.byType(SavedPostsPage), findsOneWidget);

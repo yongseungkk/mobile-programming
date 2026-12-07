@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In ko, this message translates to:
-  /// **'Cooking · 오늘의 부엌'**
+  /// **'FreshPlate'**
   String get appTitle;
 
   /// No description provided for @settingsLanguage.
@@ -320,6 +320,18 @@ abstract class AppLocalizations {
   /// **'처음 오셨나요? 회원가입'**
   String get authSwitchToSignup;
 
+  /// No description provided for @authNoAccount.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 계정이 없나요?'**
+  String get authNoAccount;
+
+  /// No description provided for @authCreateAccount.
+  ///
+  /// In ko, this message translates to:
+  /// **'계정 만들기'**
+  String get authCreateAccount;
+
   /// No description provided for @authCheckEmailTitle.
   ///
   /// In ko, this message translates to:
@@ -505,6 +517,36 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'우리의 부엌'**
   String get communityTitle;
+
+  /// No description provided for @communityAllPosts.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체 글'**
+  String get communityAllPosts;
+
+  /// No description provided for @communityMyPosts.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 글'**
+  String get communityMyPosts;
+
+  /// No description provided for @communityColAuthor.
+  ///
+  /// In ko, this message translates to:
+  /// **'작성자'**
+  String get communityColAuthor;
+
+  /// No description provided for @communityColDate.
+  ///
+  /// In ko, this message translates to:
+  /// **'날짜'**
+  String get communityColDate;
+
+  /// No description provided for @communityNoMine.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 내가 쓴 글이 없어요.'**
+  String get communityNoMine;
 
   /// No description provided for @communitySubtitle.
   ///
@@ -847,6 +889,42 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'아직 재료가 없어요. 위에서 식재료를 추가해 주세요.'**
   String get ingEmpty;
+
+  /// No description provided for @ingSelectedTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'고른 재료'**
+  String get ingSelectedTitle;
+
+  /// No description provided for @ingNoneSelected.
+  ///
+  /// In ko, this message translates to:
+  /// **'고른 재료가 없어요.'**
+  String get ingNoneSelected;
+
+  /// No description provided for @ingSelectedCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개 선택'**
+  String ingSelectedCount(int count);
+
+  /// No description provided for @ingGetRecipes.
+  ///
+  /// In ko, this message translates to:
+  /// **'메뉴 추천받기'**
+  String get ingGetRecipes;
+
+  /// No description provided for @ingCheckedNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'체크한 재료로 메뉴를 추천해요.'**
+  String get ingCheckedNote;
+
+  /// No description provided for @ingAutoSaveNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'바뀐 내용은 자동으로 저장돼요.'**
+  String get ingAutoSaveNote;
 
   /// No description provided for @ingManage.
   ///
@@ -1195,6 +1273,30 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'내가 쓴 글'**
   String get myStatWritten;
+
+  /// No description provided for @myAccount.
+  ///
+  /// In ko, this message translates to:
+  /// **'계정'**
+  String get myAccount;
+
+  /// No description provided for @myPreferences.
+  ///
+  /// In ko, this message translates to:
+  /// **'취향'**
+  String get myPreferences;
+
+  /// No description provided for @myAllergies.
+  ///
+  /// In ko, this message translates to:
+  /// **'알레르기'**
+  String get myAllergies;
+
+  /// No description provided for @myCookingLevel.
+  ///
+  /// In ko, this message translates to:
+  /// **'요리 실력'**
+  String get myCookingLevel;
 
   /// No description provided for @myStatCooked.
   ///
@@ -1844,24 +1946,6 @@ abstract class AppLocalizations {
   /// **'저장된 재료가 없어요. 재료 관리에서 추가해 주세요.'**
   String get recNoIngredients;
 
-  /// No description provided for @recExpired.
-  ///
-  /// In ko, this message translates to:
-  /// **' · 기한 지남'**
-  String get recExpired;
-
-  /// No description provided for @recExpiresToday.
-  ///
-  /// In ko, this message translates to:
-  /// **' · 오늘까지'**
-  String get recExpiresToday;
-
-  /// No description provided for @recExpiredExcluded.
-  ///
-  /// In ko, this message translates to:
-  /// **'기한이 지난 재료 {count}개는 추천 요청에서 제외해요.'**
-  String recExpiredExcluded(int count);
-
   /// No description provided for @recNoSurvey.
   ///
   /// In ko, this message translates to:
@@ -2036,18 +2120,6 @@ abstract class AppLocalizations {
   /// **'보유량 (예: 2개, 200g)'**
   String get ctxQuantity;
 
-  /// No description provided for @ctxAddExpiry.
-  ///
-  /// In ko, this message translates to:
-  /// **'기한 등록 (선택)'**
-  String get ctxAddExpiry;
-
-  /// No description provided for @ctxClearExpiry.
-  ///
-  /// In ko, this message translates to:
-  /// **'기한 지우기'**
-  String get ctxClearExpiry;
-
   /// No description provided for @ctxAddIngredient.
   ///
   /// In ko, this message translates to:
@@ -2203,6 +2275,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'사진 빼기'**
   String get editorRemovePhoto;
+
+  /// No description provided for @editorPhotoOptional.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 (선택)'**
+  String get editorPhotoOptional;
 
   /// No description provided for @editorPhotoError.
   ///

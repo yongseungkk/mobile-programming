@@ -1,16 +1,18 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import '../../core/app_theme.dart';
 import 'package:cooking/l10n/l10n.dart';
 
+/// 2026-12-07 FreshPlate 디자인 색으로 맞춤(예전 주황·베이지 → 초록·회색).
 class MyPageColors {
-  static const background = Color(0xFFF9F5EE);
-  static const card = Color(0xFFFFFDFA);
-  static const line = Color(0xFFE9DFD2);
-  static const ink = Color(0xFF2C211B);
-  static const muted = Color(0xFF6D6057);
-  static const accent = Color(0xFFAF4119);
-  static const peach = Color(0xFFFAE8D9);
+  static const background = AppTheme.background;
+  static const card = Colors.white;
+  static const line = AppTheme.line;
+  static const ink = AppTheme.ink;
+  static const muted = AppTheme.muted;
+  static const accent = AppTheme.green;
+  static const peach = AppTheme.greenSoft;
 }
 
 class MyPageAvatar extends StatelessWidget {
@@ -62,7 +64,7 @@ class MyPagePanel extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: MyPageColors.card,
-        borderRadius: BorderRadius.circular(19),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
         border: Border.all(color: MyPageColors.line),
       ),
       child: Padding(padding: padding, child: child),
@@ -115,27 +117,20 @@ class MyPageEditor extends StatelessWidget {
   /// (첫 로그인 필수 설문, 2026-12-02).
   final bool canLeave;
 
+  // FreshPlate 디자인(2026-12-07): 뒤로 + 제목 머리, 내용, 아래 오른쪽 [저장](좁으면 꽉 차게).
   @override
   Widget build(BuildContext context) {
+    final wide = AppTheme.isWide(context);
     return PopScope(
       canPop: canLeave && !saving,
       child: Scaffold(
-        backgroundColor: MyPageColors.background,
-        appBar: AppBar(
-          automaticallyImplyLeading: canLeave,
-          title: Text(title),
-          backgroundColor: MyPageColors.background,
-          foregroundColor: MyPageColors.ink,
-          scrolledUnderElevation: 0,
-          centerTitle: false,
-          toolbarHeight: 60,
-        ),
         body: SafeArea(
-          top: false,
           child: Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 540),
+              constraints: BoxConstraints(
+                maxWidth: wide ? double.infinity : 540,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -143,44 +138,59 @@ class MyPageEditor extends StatelessWidget {
                     child: SingleChildScrollView(
                       keyboardDismissBehavior:
                           ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
-                      child: body,
-                    ),
-                  ),
-                  DecoratedBox(
-                    decoration: const BoxDecoration(
-                      color: MyPageColors.background,
-                      border: Border(top: BorderSide(color: MyPageColors.line)),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+                      padding: EdgeInsets.fromLTRB(
+                        wide ? 36 : 16,
+                        wide ? 28 : 12,
+                        wide ? 36 : 16,
+                        22,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (error != null)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: Semantics(
-                                liveRegion: true,
-                                child: Text(
-                                  error!,
-                                  style: TextStyle(
-                                    color: Theme.of(context).colorScheme.error,
-                                  ),
+                          PageHeader(
+                            title: title,
+                            onBack: canLeave && !saving
+                                ? () => Navigator.of(context).maybePop()
+                                : null,
+                          ),
+                          body,
+                        ],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      wide ? 36 : 16,
+                      8,
+                      wide ? 36 : 16,
+                      16,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: wide
+                          ? CrossAxisAlignment.end
+                          : CrossAxisAlignment.stretch,
+                      children: [
+                        if (error != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                error!,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
                                 ),
                               ),
                             ),
-                          FilledButton(
+                          ),
+                        SizedBox(
+                          width: wide ? 236 : null,
+                          child: FilledButton(
                             onPressed: saving ? null : onSave,
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(50),
-                              backgroundColor: MyPageColors.accent,
-                              foregroundColor: Colors.white,
-                            ),
                             child: Text(saving ? tr.commonSaving : saveLabel),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

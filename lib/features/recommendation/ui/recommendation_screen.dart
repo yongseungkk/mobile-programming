@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/app_theme.dart';
 import '../data/demo_recommendation_service.dart';
 import '../models/recipe.dart';
 import '../data/recommendation_service.dart';
@@ -45,135 +46,93 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
     if (mounted) await c.loadContext();
   }
 
+  // FreshPlate 디자인(2026-12-07, PDF 7·14·15쪽): 넓으면 왼쪽 [내 재료·조건·추천받기] 카드,
+  // 오른쪽 결과(또는 불러오는 중·실패). 좁으면 위아래로.
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: c,
-    builder: (context, _) => Scaffold(
-      appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
+    builder: (context, _) {
+      final wide = AppTheme.isWide(context);
+      final Widget body;
+      if (c.phase == RecommendationPhase.loadingContext) {
+        body = const Padding(
+          padding: EdgeInsets.all(40),
+          child: Center(child: CircularProgressIndicator()),
+        );
+      } else if (c.contextError != null) {
+        body = _message(
+          Icons.storage_outlined,
+          tr.recCheckSaved,
+          c.contextError!,
+          action: OutlinedButton(
+            onPressed: c.loadContext,
+            child: Text(tr.commonReload),
+          ),
+        );
+      } else if (wide) {
+        body = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.soup_kitchen_outlined),
-            SizedBox(width: 8),
-            Text(tr.recTitle),
+            Expanded(flex: 33, child: _requestPanel()),
+            const SizedBox(width: 34),
+            Expanded(
+              flex: 77,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _result(wide: true),
+              ),
+            ),
           ],
-        ),
-        actions: [
-          if (widget.onEditContext != null)
-            IconButton(
-              tooltip: tr.recManageContext,
-              onPressed: c.isBusy ? null : edit,
-              icon: const Icon(Icons.tune_rounded),
+        );
+      } else {
+        body = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _requestPanel(),
+            const SizedBox(height: 24),
+            ..._result(wide: false),
+          ],
+        );
+      }
+      return Scaffold(
+        body: SafeArea(
+          child: ListView(
+            key: const Key('recommendation-scroll'),
+            padding: EdgeInsets.fromLTRB(
+              wide ? 36 : 16,
+              wide ? 20 : 12,
+              wide ? 36 : 16,
+              32,
             ),
-        ],
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              key: const Key('recommendation-scroll'),
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-              children: [
-                if (c.service.isDemo) _demoBanner(),
-                const SizedBox(height: 18),
-                Text(
-                  tr.recHeroTitle,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    height: 1.3,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  tr.recHeroBody,
-                  style: TextStyle(color: Color(0xff65756b)),
-                ),
-                const SizedBox(height: 24),
-                if (c.phase == RecommendationPhase.loadingContext)
-                  const Padding(
-                    padding: EdgeInsets.all(40),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (c.contextError != null)
-                  _message(
-                    Icons.storage_outlined,
-                    tr.recCheckSaved,
-                    c.contextError!,
-                    action: TextButton(
-                      onPressed: c.loadContext,
-                      child: Text(tr.commonReload),
-                    ),
-                  )
-                else ...[
-                  _contextCard(),
-                  const SizedBox(height: 24),
-                  _options(),
-                  const SizedBox(height: 18),
-                  TextField(
-                    controller: noteController,
-                    enabled: !c.isBusy,
-                    maxLength: 500,
-                    minLines: 1,
-                    maxLines: 3,
-                    decoration: InputDecoration(
-                      labelText: tr.recNoteLabel,
-                      hintText: tr.recNoteHint,
-                      prefixIcon: Icon(Icons.chat_bubble_outline_rounded),
-                      counterText: '',
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  if (!c.service.isDemo)
-                    Padding(
-                      padding: EdgeInsets.only(bottom: 10),
-                      child: Text(
-                        tr.recPrivacy,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Color(0xff65756b),
-                        ),
-                      ),
-                    ),
-                  FilledButton.icon(
-                    key: const Key('recommend-button'),
-                    onPressed: c.isBusy || c.inputIssue != null
-                        ? null
-                        : () => c.recommend(note: noteController.text),
-                    icon: const Icon(Icons.auto_awesome_outlined),
-                    label: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      child: Text(
-                        c.phase == RecommendationPhase.requesting
-                            ? tr.recPreparing
-                            : tr.recAsk,
-                      ),
-                    ),
-                  ),
-                  if (c.inputIssue != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Text(
-                        c.inputIssue!,
-                        style: const TextStyle(color: Color(0xff8d4d24)),
-                      ),
-                    ),
-                  const SizedBox(height: 28),
-                  ..._result(),
-                ],
+            children: [
+              if (c.service.isDemo) ...[
+                _demoBanner(),
+                const SizedBox(height: 12),
               ],
-            ),
+              PageHeader(
+                title: tr.recTitle,
+                subtitle: tr.recHeroBody,
+                trailing: widget.onEditContext == null
+                    ? null
+                    : IconButton(
+                        tooltip: tr.recManageContext,
+                        onPressed: c.isBusy ? null : edit,
+                        icon: const Icon(Icons.tune_rounded),
+                      ),
+              ),
+              body,
+            ],
           ),
         ),
-      ),
-    ),
+      );
+    },
   );
 
   Widget _demoBanner() => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     decoration: BoxDecoration(
-      color: const Color(0xffe5eee6),
-      borderRadius: BorderRadius.circular(12),
+      color: AppTheme.greenSoft,
+      borderRadius: BorderRadius.circular(AppTheme.radius),
     ),
     child: Row(
       children: [
@@ -220,104 +179,102 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
     ),
   );
 
-  Widget _contextCard() {
+  /// 왼쪽 카드: 내 재료 목록, 설문 요약, 시간·인분, 요청 메모, [추천받기], [재료 바꾸기].
+  Widget _requestPanel() {
     final data = c.contextData!;
     final survey = data.survey;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.kitchen_outlined, size: 20),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    tr.recFridge(data.ingredients.length),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-                ),
-                if (widget.onEditContext != null)
-                  TextButton(
-                    onPressed: c.isBusy ? null : edit,
-                    child: Text(tr.recManage),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            if (data.ingredients.isEmpty)
-              Text(tr.recNoIngredients)
-            else
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: data.ingredients.map((item) {
-                  final days = item.daysLeft(c.clock());
-                  final expiry = days == null
-                      ? ''
-                      : days < 0
-                      ? tr.recExpired
-                      : days == 0
-                      ? tr.recExpiresToday
-                      : days <= 3
-                      ? ' · D-$days'
-                      : '';
-                  return Chip(
-                    backgroundColor: days != null && days <= 3
-                        ? const Color(0xffffeddf)
-                        : const Color(0xffeff3ee),
-                    side: BorderSide.none,
-                    label: Text(
-                      '${trValue(item.name)}$expiry',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  );
-                }).toList(),
-              ),
-            if (c.expiredCount > 0)
+    const muted = TextStyle(fontSize: 13, color: AppTheme.muted, height: 1.6);
+    return SectionCard(
+      title: tr.recFridge(data.ingredients.length),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (data.ingredients.isEmpty)
+            Text(tr.recNoIngredients, style: muted)
+          else
+            for (final item in data.ingredients)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Text(
-                  tr.recExpiredExcluded(c.expiredCount),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xff8d4d24),
-                  ),
+                  trValue(item.name),
+                  style: const TextStyle(fontSize: 16),
                 ),
               ),
-            const Divider(height: 28),
+          const SizedBox(height: 14),
+          const Divider(height: 1),
+          const SizedBox(height: 14),
+          Text(
+            survey == null
+                ? tr.recNoSurvey
+                : '${survey.diet.split(', ').map(trValue).join(', ')} · ${trValue(survey.spiceLevel)} · ${trValue(survey.skillLevel)}',
+            style: muted,
+          ),
+          if (survey != null) ...[
             Text(
-              survey == null
-                  ? tr.recNoSurvey
-                  : '${survey.diet.split(', ').map(trValue).join(', ')} · ${trValue(survey.spiceLevel)} · ${trValue(survey.skillLevel)}',
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-            ),
-            if (survey != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                tr.recAllergies(
-                  survey.allergies.isEmpty
-                      ? tr.recNone
-                      : survey.allergies.map(trValue).join(', '),
-                ),
-                style: const TextStyle(fontSize: 12, color: Color(0xff65756b)),
+              tr.recAllergies(
+                survey.allergies.isEmpty
+                    ? tr.recNone
+                    : survey.allergies.map(trValue).join(', '),
               ),
-              if (survey.dislikes.isNotEmpty)
-                Text(
-                  tr.recDislikes(survey.dislikes.map(trValue).join(', ')),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xff65756b),
-                  ),
-                ),
-            ],
+              style: muted,
+            ),
+            if (survey.dislikes.isNotEmpty)
+              Text(
+                tr.recDislikes(survey.dislikes.map(trValue).join(', ')),
+                style: muted,
+              ),
           ],
-        ),
+          const SizedBox(height: 20),
+          _options(),
+          const SizedBox(height: 16),
+          TextField(
+            controller: noteController,
+            enabled: !c.isBusy,
+            maxLength: 500,
+            minLines: 1,
+            maxLines: 3,
+            decoration: InputDecoration(
+              labelText: tr.recNoteLabel,
+              hintText: tr.recNoteHint,
+              counterText: '',
+            ),
+          ),
+          const SizedBox(height: 14),
+          if (!c.service.isDemo)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(
+                tr.recPrivacy,
+                style: const TextStyle(fontSize: 12, color: AppTheme.muted),
+              ),
+            ),
+          FilledButton(
+            key: const Key('recommend-button'),
+            onPressed: c.isBusy || c.inputIssue != null
+                ? null
+                : () => c.recommend(note: noteController.text),
+            child: Text(
+              c.phase == RecommendationPhase.requesting
+                  ? tr.recPreparing
+                  : tr.recAsk,
+            ),
+          ),
+          if (c.inputIssue != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                c.inputIssue!,
+                style: const TextStyle(color: AppTheme.danger, fontSize: 13),
+              ),
+            ),
+          if (widget.onEditContext != null) ...[
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: c.isBusy ? null : edit,
+              child: Text(tr.recManage),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -327,7 +284,7 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
     children: [
       Text(
         tr.recTimeQuestion,
-        style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
       ),
       const SizedBox(height: 10),
       Wrap(
@@ -338,6 +295,7 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
               (minutes) => ChoiceChip(
                 label: Text(tr.recMinutes(minutes)),
                 selected: c.maxMinutes == minutes,
+                showCheckmark: false,
                 onSelected: c.isBusy
                     ? null
                     : (_) => c.setOptions(minutes: minutes),
@@ -345,13 +303,13 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
             )
             .toList(),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 12),
       Row(
         children: [
           Expanded(
             child: Text(
               tr.recServingsQuestion,
-              style: TextStyle(fontWeight: FontWeight.w600),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
             ),
           ),
           IconButton(
@@ -373,31 +331,25 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
       ),
     ],
   );
-  List<Widget> _result() {
+
+  List<Widget> _result({required bool wide}) {
     switch (c.phase) {
       case RecommendationPhase.requesting:
         return [
           Semantics(
             liveRegion: true,
             child: _message(
-              Icons.soup_kitchen_outlined,
+              null,
               tr.recLoadingTitle,
               tr.recLoadingBody,
-              action: const Padding(
-                padding: EdgeInsets.all(12),
-                child: CircularProgressIndicator(),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          ...List.generate(
-            2,
-            (_) => Container(
-              height: 90,
-              margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(
-                color: const Color(0xffe8ede7),
-                borderRadius: BorderRadius.circular(20),
+              tall: wide,
+              top: const Padding(
+                padding: EdgeInsets.only(bottom: 20),
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: CircularProgressIndicator(strokeWidth: 3),
+                ),
               ),
             ),
           ),
@@ -407,9 +359,10 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
         if (f == null) return [];
         return [
           _message(
-            Icons.cloud_off_outlined,
+            null,
             tr.recErrorTitle,
             f.message,
+            tall: wide,
             // 429(사용하는 사람이 많음)면 사람마다 다른 시간을 센 뒤 다시 시도 (2026-12-02).
             action: f.retryable
                 ? CooldownRetryButton(
@@ -429,163 +382,177 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
             Icons.search_off_outlined,
             tr.recEmptyTitle,
             tr.recEmptyBody,
+            tall: wide,
           ),
         ];
       case RecommendationPhase.success:
         return [
           Text(
             tr.recResultsTitle(c.recipes.length),
-            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           Text(
             tr.recMissingNote,
-            style: TextStyle(color: Color(0xff65756b), fontSize: 13),
+            style: const TextStyle(color: AppTheme.muted, fontSize: 13),
           ),
           const SizedBox(height: 16),
-          ...c.recipes.asMap().entries.map((e) => _recipeCard(e.value, e.key)),
+          ...c.recipes.map(_recipeCard),
           // 지금 보이는 메뉴는 기록에 들어가 있어서, 다시 요청하면 다른 메뉴가 나온다.
-          OutlinedButton.icon(
-            key: const Key('recommend-another'),
-            onPressed: c.isBusy ? null : c.recommendAnother,
-            icon: const Icon(Icons.shuffle),
-            label: Text(tr.recAnother),
+          Align(
+            alignment: wide ? Alignment.centerRight : Alignment.center,
+            child: SizedBox(
+              width: wide ? 236 : double.infinity,
+              child: OutlinedButton(
+                key: const Key('recommend-another'),
+                onPressed: c.isBusy ? null : c.recommendAnother,
+                child: Text(tr.recAnother),
+              ),
+            ),
           ),
         ];
       case RecommendationPhase.ready:
+        // 아직 추천 전: 오른쪽 칸에 안내 (넓은 화면만).
+        return [
+          if (wide)
+            _message(
+              Icons.restaurant_menu_outlined,
+              tr.recHeroTitle,
+              tr.recHeroBody,
+              tall: true,
+            ),
+        ];
       case RecommendationPhase.loadingContext:
         return [];
     }
   }
 
-  Widget _recipeCard(Recipe recipe, int index) => Card(
-    margin: const EdgeInsets.only(bottom: 16),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      key: Key('recipe-${recipe.id}'),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) =>
-              RecipeDetailScreen(recipe: recipe, onCooked: widget.onCooked),
+  void _open(Recipe recipe) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          RecipeDetailScreen(recipe: recipe, onCooked: widget.onCooked),
+    ),
+  );
+
+  /// 결과 카드: 이름, 시간·인분·난이도, 이유, 살 재료, [레시피 보기] (디자인 7쪽).
+  Widget _recipeCard(Recipe recipe) => Padding(
+    padding: const EdgeInsets.only(bottom: 24),
+    child: Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: Key('recipe-${recipe.id}'),
+        onTap: () => _open(recipe),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(26, 24, 26, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                recipe.title,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                tr.recipeMeta(
+                  recipe.minutes,
+                  recipe.servings,
+                  trValue(recipe.difficulty),
+                ),
+                style: const TextStyle(fontSize: 14, color: AppTheme.muted),
+              ),
+              const SizedBox(height: 16),
+              Text(recipe.reason, style: const TextStyle(fontSize: 15)),
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Text(
+                      recipe.missingIngredients.isNotEmpty
+                          ? tr.recMissing(
+                              recipe.missingIngredients
+                                  .map((e) => trValue(e.name))
+                                  .join(', '),
+                            )
+                          : tr.recAllOwned,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: recipe.missingIngredients.isNotEmpty
+                            ? AppTheme.muted
+                            : AppTheme.green,
+                      ),
+                    ),
+                  ),
+                  // 예상 금액 표시는 2026-12-02 도원 결정으로 뺐다(가게마다 가격이 달라서).
+                  const SizedBox(width: 16),
+                  SizedBox(
+                    width: 175,
+                    child: OutlinedButton(
+                      onPressed: () => _open(recipe),
+                      child: Text(tr.recViewRecipe.replaceAll('→', '').trim()),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
+    ),
+  );
+
+  /// 결과 칸의 안내 카드(불러오는 중·실패·빈 결과·추천 전). 넓은 화면에선 키가 크고 가운데 정렬.
+  Widget _message(
+    IconData? icon,
+    String title,
+    String body, {
+    Widget? action,
+    Widget? top,
+    bool tall = false,
+  }) => Card(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(minHeight: tall ? 520 : 0),
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(28),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 58,
-                  height: 58,
-                  decoration: BoxDecoration(
-                    color: [
-                      const Color(0xffffead4),
-                      const Color(0xffe3eddb),
-                      const Color(0xfff7e3df),
-                    ][index % 3],
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(
-                    [
-                      Icons.rice_bowl_outlined,
-                      Icons.restaurant_outlined,
-                      Icons.ramen_dining_outlined,
-                    ][index % 3],
-                    color: const Color(0xff475b42),
-                    size: 32,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        recipe.title,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        tr.recipeMeta(
-                          recipe.minutes,
-                          recipe.servings,
-                          trValue(recipe.difficulty),
-                        ),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xff65756b),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            ?top,
+            if (icon != null) ...[
+              Icon(icon, size: 40, color: AppTheme.muted),
+              const SizedBox(height: 16),
+            ],
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 14),
-            Text(recipe.reason),
             const SizedBox(height: 12),
-            if (recipe.missingIngredients.isNotEmpty)
-              Text(
-                tr.recMissing(
-                  recipe.missingIngredients
-                      .map((e) => trValue(e.name))
-                      .join(', '),
-                ),
-                style: const TextStyle(fontSize: 12, color: Color(0xff8d4d24)),
-              )
-            else
-              Text(
-                tr.recAllOwned,
-                style: TextStyle(fontSize: 12, color: Color(0xff21634e)),
-              ),
-            // 예상 금액 표시는 2026-12-02 도원 결정으로 뺐다(가게마다 가격이 달라서).
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                tr.recViewRecipe,
-                style: TextStyle(
-                  color: Color(0xff21634e),
-                  fontWeight: FontWeight.bold,
+            Text(
+              body,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppTheme.muted, height: 1.6),
+            ),
+            if (action != null) ...[
+              const SizedBox(height: 28),
+              SizedBox(width: 320, child: action),
+            ],
+            if (action != null && widget.onEditContext != null) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                width: 320,
+                child: OutlinedButton(
+                  onPressed: c.isBusy ? null : edit,
+                  child: Text(tr.recManage),
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ),
     ),
   );
-  Widget _message(IconData icon, String title, String body, {Widget? action}) =>
-      Card(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Icon(icon, size: 40, color: const Color(0xff65756b)),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                body,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xff65756b)),
-              ),
-              if (action != null) ...[const SizedBox(height: 14), action],
-            ],
-          ),
-        ),
-      );
 }

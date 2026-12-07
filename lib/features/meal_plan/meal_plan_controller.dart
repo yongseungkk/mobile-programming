@@ -254,10 +254,7 @@ class MealPlanController extends ChangeNotifier {
       final survey = context!.survey!;
       final today = clock();
       final request = RecommendationRequest(
-        ingredients: [
-          for (final i in context.ingredients)
-            if (!i.isExpired(today)) i,
-        ].take(40).toList(),
+        ingredients: context.ingredients.take(40).toList(),
         survey: survey,
         maxMinutes: dish.minutes > survey.maxMinutes
             ? dish.minutes

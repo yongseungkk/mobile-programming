@@ -250,6 +250,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
+  // FreshPlate 디자인(2026-12-07, PDF 10쪽): 뒤로 + "글" 머리, 흰 카드 안에 제목·작성자,
+  // 사진(왼쪽)·본문과 좋아요(오른쪽), 아래 [뒤로]·[수정]·[삭제]. 댓글은 카드 아래.
   @override
   Widget build(BuildContext context) => FutureBuilder<CommunityPost?>(
     future: _post,
@@ -259,166 +261,217 @@ class _PostDetailPageState extends State<PostDetailPage> {
           : null;
       _loaded = loaded;
       final post = _shown ?? loaded;
-      return Scaffold(
-        appBar: AppBar(
-          title: Text(tr.postDetailTitle),
-          actions: [
-            if (post != null)
-              IconButton(
-                key: const Key('post-bookmark'),
-                onPressed: _toggling ? null : () => _toggleBookmark(post),
-                tooltip: post.bookmarkedByMe
-                    ? tr.postBookmarkRemove
-                    : tr.postBookmarkAdd,
-                icon: Icon(
-                  post.bookmarkedByMe ? Icons.bookmark : Icons.bookmark_border,
-                ),
-              ),
-            const SizedBox(width: 8),
-          ],
-        ),
-        body: _body(snapshot, post),
-      );
+      return Scaffold(body: SafeArea(child: _body(snapshot, post)));
     },
   );
 
+  Widget _bookmarkButton(CommunityPost post) => IconButton(
+    key: const Key('post-bookmark'),
+    onPressed: _toggling ? null : () => _toggleBookmark(post),
+    tooltip: post.bookmarkedByMe ? tr.postBookmarkRemove : tr.postBookmarkAdd,
+    icon: Icon(
+      post.bookmarkedByMe ? Icons.bookmark : Icons.bookmark_border,
+      color: post.bookmarkedByMe ? AppTheme.green : null,
+    ),
+  );
+
   Widget _body(AsyncSnapshot<CommunityPost?> snapshot, CommunityPost? post) {
+    final wide = AppTheme.isWide(context);
+    final padding = EdgeInsets.fromLTRB(
+      wide ? 36 : 16,
+      wide ? 28 : 12,
+      wide ? 36 : 16,
+      48,
+    );
+    final header = PageHeader(
+      title: tr.postDetailTitle,
+      onBack: () => Navigator.of(context).maybePop(),
+      trailing: post == null ? null : _bookmarkButton(post),
+    );
     if (snapshot.connectionState != ConnectionState.done) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (snapshot.hasError) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              NoticeBox(failureMessage(snapshot.error!), error: true),
-              const SizedBox(height: 16),
-              OutlinedButton(
-                onPressed: () => setState(_reload),
-                child: Text(tr.commonReload),
-              ),
-            ],
-          ),
-        ),
+      return ListView(
+        padding: padding,
+        children: [
+          header,
+          const Center(child: CircularProgressIndicator()),
+        ],
       );
     }
-    if (post == null) return Center(child: Text(tr.postMissing));
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 800),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 48),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                post.userId == widget.user.id
-                    ? tr.communityMine
-                    : tr.postDetailBadge,
-                style: TextStyle(
-                  color: AppTheme.green,
-                  fontWeight: FontWeight.w600,
-                ),
+    if (snapshot.hasError) {
+      return ListView(
+        padding: padding,
+        children: [
+          header,
+          NoticeBox(failureMessage(snapshot.error!), error: true),
+          const SizedBox(height: 16),
+          Center(
+            child: OutlinedButton(
+              onPressed: () => setState(_reload),
+              child: Text(tr.commonReload),
+            ),
+          ),
+        ],
+      );
+    }
+    if (post == null) {
+      return ListView(
+        padding: padding,
+        children: [
+          header,
+          Center(child: Text(tr.postMissing)),
+        ],
+      );
+    }
+    final mine = post.userId == widget.user.id;
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SelectableText(
+          post.body,
+          style: const TextStyle(fontSize: 16, height: 1.9),
+        ),
+        const SizedBox(height: 28),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            key: const Key('post-like'),
+            onPressed: _toggling ? null : () => _toggleLike(post),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(192, 52),
+              alignment: Alignment.centerLeft,
+              backgroundColor: post.likedByMe
+                  ? AppTheme.greenSoft
+                  : Colors.white,
+              foregroundColor: post.likedByMe ? AppTheme.green : AppTheme.ink,
+              side: BorderSide(
+                color: post.likedByMe ? AppTheme.green : AppTheme.line,
               ),
-              const SizedBox(height: 16),
-              SelectableText(
-                post.title,
-                style: const TextStyle(
-                  fontSize: 28,
-                  height: 1.5,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Wrap(
-                spacing: 14,
-                runSpacing: 8,
-                children: [
-                  Text(post.authorName),
-                  Text(
-                    postDate(post.createdAt),
-                    style: const TextStyle(color: Color(0xFF829078)),
-                  ),
-                  if (post.updatedAt.isAfter(post.createdAt))
-                    Text(
-                      tr.postEdited,
-                      style: TextStyle(color: Color(0xFF829078)),
-                    ),
-                ],
-              ),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Divider(),
-              ),
-              if (post.imageUrl != null) ...[
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Image.network(
-                    post.imageUrl!,
-                    key: const Key('post-image'),
-                    fit: BoxFit.cover,
-                    semanticLabel: tr.postPhoto,
-                    errorBuilder: (_, _, _) => const SizedBox(
-                      height: 120,
-                      child: Center(child: Icon(Icons.broken_image_outlined)),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-              ],
-              SelectableText(
-                post.body,
-                style: const TextStyle(fontSize: 16, height: 1.9),
-              ),
-              const SizedBox(height: 24),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  key: const Key('post-like'),
-                  onPressed: _toggling ? null : () => _toggleLike(post),
-                  icon: Icon(
-                    post.likedByMe ? Icons.favorite : Icons.favorite_border,
-                    color: post.likedByMe ? const Color(0xFFD9534F) : null,
-                    size: 18,
-                  ),
-                  label: Text(tr.postLikeCount(post.likeCount)),
-                ),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 28),
-                NoticeBox(_error!, error: true),
-              ],
-              if (post.userId == widget.user.id) ...[
-                const SizedBox(height: 24),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    OutlinedButton.icon(
-                      key: const Key('edit-post'),
-                      onPressed: _busy ? null : () => _edit(post),
-                      icon: const Icon(Icons.edit_outlined, size: 18),
-                      label: Text(tr.commonEdit),
-                    ),
-                    TextButton.icon(
-                      key: const Key('delete-post'),
-                      onPressed: _busy ? null : _delete,
-                      icon: const Icon(Icons.delete_outline, size: 18),
-                      label: Text(_busy ? tr.commonDeleting : tr.commonDelete),
-                    ),
-                  ],
-                ),
-              ],
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Divider(),
-              ),
-              _commentsSection(post),
-            ],
+            ),
+            icon: Icon(
+              post.likedByMe ? Icons.favorite : Icons.favorite_border,
+              color: post.likedByMe ? AppTheme.green : AppTheme.muted,
+              size: 20,
+            ),
+            label: Text(tr.postLikeCount(post.likeCount)),
           ),
         ),
+      ],
+    );
+    final photo = post.imageUrl == null
+        ? null
+        : ClipRRect(
+            borderRadius: BorderRadius.circular(AppTheme.radius),
+            child: Image.network(
+              post.imageUrl!,
+              key: const Key('post-image'),
+              fit: BoxFit.cover,
+              semanticLabel: tr.postPhoto,
+              errorBuilder: (_, _, _) => const SizedBox(
+                height: 120,
+                child: Center(child: Icon(Icons.broken_image_outlined)),
+              ),
+            ),
+          );
+    // 댓글까지 한 번에 그린다(목록처럼 미루지 않음, 화면 읽기·테스트에서 댓글 수가 바로 보이게).
+    return SingleChildScrollView(
+      padding: padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          header,
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(26, 26, 26, 30),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      mine ? tr.communityMine : tr.postDetailBadge,
+                      style: const TextStyle(
+                        color: AppTheme.green,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                  SelectableText(
+                    post.title,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      height: 1.4,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    [
+                      post.authorName,
+                      postDate(post.createdAt),
+                      if (post.updatedAt.isAfter(post.createdAt)) tr.postEdited,
+                    ].join('  /  '),
+                    style: const TextStyle(color: AppTheme.muted, fontSize: 13),
+                  ),
+                  const SizedBox(height: 22),
+                  const Divider(height: 1),
+                  const SizedBox(height: 26),
+                  if (photo == null)
+                    text
+                  else
+                    WideSplit(
+                      left: photo,
+                      right: text,
+                      leftFlex: 1,
+                      rightFlex: 1,
+                    ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 24),
+                    NoticeBox(_error!, error: true),
+                  ],
+                  const SizedBox(height: 40),
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 170,
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          child: Text(
+                            MaterialLocalizations.of(context).backButtonTooltip,
+                          ),
+                        ),
+                      ),
+                      const Spacer(),
+                      if (mine) ...[
+                        SizedBox(
+                          width: 170,
+                          child: OutlinedButton(
+                            key: const Key('edit-post'),
+                            onPressed: _busy ? null : () => _edit(post),
+                            child: Text(tr.commonEdit),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        SizedBox(
+                          width: 188,
+                          child: OutlinedButton(
+                            key: const Key('delete-post'),
+                            onPressed: _busy ? null : _delete,
+                            child: Text(
+                              _busy ? tr.commonDeleting : tr.commonDelete,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 28),
+          _commentsSection(post),
+        ],
       ),
     );
   }

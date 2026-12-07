@@ -90,36 +90,62 @@ class _PostEditorPageState extends State<PostEditorPage> {
           )
         : null;
     final hasPhoto = _newImage != null || _hasExistingImage;
+    // 디자인 11쪽: 사진 칸(없으면 회색 상자), 아래 [바꾸기]·[지우기].
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (preview != null) ...[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: AspectRatio(
-              aspectRatio: 4 / 3,
-              child: Semantics(label: tr.postPhoto, child: preview),
-            ),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+          child: AspectRatio(
+            aspectRatio: 4 / 3,
+            child: preview != null
+                ? Semantics(label: tr.postPhoto, child: preview)
+                : Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEEEEEE),
+                      border: Border.all(color: AppTheme.line),
+                      borderRadius: BorderRadius.circular(AppTheme.radius),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.photo_camera_outlined,
+                          size: 30,
+                          color: AppTheme.muted,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          tr.postPhoto,
+                          style: const TextStyle(color: AppTheme.muted),
+                        ),
+                      ],
+                    ),
+                  ),
           ),
-          const SizedBox(height: 10),
-        ],
-        Wrap(
-          spacing: 10,
-          runSpacing: 8,
+        ),
+        const SizedBox(height: 16),
+        Row(
           children: [
-            OutlinedButton.icon(
-              key: const Key('post-pick-photo'),
-              onPressed: _busy || _pickingPhoto ? null : _pickPhoto,
-              icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
-              label: Text(hasPhoto ? tr.editorChangePhoto : tr.editorAddPhoto),
-            ),
-            if (hasPhoto)
-              TextButton.icon(
-                key: const Key('post-remove-photo'),
-                onPressed: _busy || _pickingPhoto ? null : _dropPhoto,
-                icon: const Icon(Icons.close, size: 18),
-                label: Text(tr.editorRemovePhoto),
+            Expanded(
+              child: OutlinedButton(
+                key: const Key('post-pick-photo'),
+                onPressed: _busy || _pickingPhoto ? null : _pickPhoto,
+                child: Text(
+                  hasPhoto ? tr.editorChangePhoto : tr.editorAddPhoto,
+                ),
               ),
+            ),
+            if (hasPhoto) ...[
+              const SizedBox(width: 16),
+              Expanded(
+                child: OutlinedButton(
+                  key: const Key('post-remove-photo'),
+                  onPressed: _busy || _pickingPhoto ? null : _dropPhoto,
+                  child: Text(tr.editorRemovePhoto),
+                ),
+              ),
+            ],
           ],
         ),
       ],
@@ -220,49 +246,63 @@ class _PostEditorPageState extends State<PostEditorPage> {
     }
   }
 
+  // FreshPlate 디자인(2026-12-07, PDF 11쪽): 뒤로 + 제목 머리, [제목] 한 줄, 본문(왼쪽)·사진(오른쪽),
+  // 아래 오른쪽에 [취소]·[올리기].
+  Widget _label(String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      text,
+      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+    ),
+  );
+
   @override
-  Widget build(BuildContext context) => PopScope<CommunityPost>(
-    canPop: _allowPop || (!_dirty && !_busy),
-    onPopInvokedWithResult: (didPop, _) {
-      if (!didPop) _close();
-    },
-    child: Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          onPressed: _busy ? null : _close,
-          tooltip: tr.commonBack,
-          icon: const Icon(Icons.arrow_back),
-        ),
-        title: Text(
-          widget.post == null ? tr.communityWrite : tr.editorEditTitle,
-        ),
+  Widget build(BuildContext context) {
+    final wide = AppTheme.isWide(context);
+    final bodyField = TextFormField(
+      key: const Key('post-body'),
+      controller: _body,
+      enabled: !_busy,
+      validator: Validators.body,
+      inputFormatters: [RuneLimitFormatter(5000)],
+      buildCounter: runeCounter(_body, 5000),
+      minLines: wide ? 14 : 8,
+      maxLines: 20,
+      onChanged: (_) => setState(() {}),
+      keyboardType: TextInputType.multiline,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: InputDecoration(
+        errorMaxLines: 3,
+        hintText: tr.editorBodyHint,
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
+    );
+    return PopScope<CommunityPost>(
+      canPop: _allowPop || (!_dirty && !_busy),
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close();
+      },
+      child: Scaffold(
+        body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 48),
+            padding: EdgeInsets.fromLTRB(
+              wide ? 36 : 16,
+              wide ? 28 : 12,
+              wide ? 36 : 16,
+              48,
+            ),
             child: Form(
               key: _form,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    tr.editorHeading,
-                    style: TextStyle(
-                      fontSize: 21,
-                      height: 1.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  PageHeader(
+                    title: widget.post == null
+                        ? tr.communityWrite
+                        : tr.editorEditTitle,
+                    subtitle: tr.editorSubheading,
+                    onBack: _busy ? null : _close,
                   ),
-                  const SizedBox(height: 10),
-                  Text(
-                    tr.editorSubheading,
-                    style: TextStyle(color: Color(0xFF718071), height: 1.7),
-                  ),
-                  const SizedBox(height: 28),
-                  _photoSection(),
-                  const SizedBox(height: 24),
+                  _label(tr.fieldTitle),
                   TextFormField(
                     key: const Key('post-title'),
                     controller: _title,
@@ -275,45 +315,56 @@ class _PostEditorPageState extends State<PostEditorPage> {
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       errorMaxLines: 3,
-                      labelText: tr.fieldTitle,
                       hintText: tr.editorTitleHint,
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  TextFormField(
-                    key: const Key('post-body'),
-                    controller: _body,
-                    enabled: !_busy,
-                    validator: Validators.body,
-                    inputFormatters: [RuneLimitFormatter(5000)],
-                    buildCounter: runeCounter(_body, 5000),
-                    minLines: 8,
-                    maxLines: 20,
-                    onChanged: (_) => setState(() {}),
-                    keyboardType: TextInputType.multiline,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      errorMaxLines: 3,
-                      labelText: tr.fieldBody,
-                      alignLabelWithHint: true,
-                      hintText: tr.editorBodyHint,
+                  const SizedBox(height: 16),
+                  WideSplit(
+                    leftFlex: 73,
+                    rightFlex: 37,
+                    left: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [_label(tr.fieldBody), bodyField],
+                    ),
+                    right: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _label(tr.editorPhotoOptional),
+                        _photoSection(),
+                      ],
                     ),
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 16),
                     NoticeBox(_error!, error: true),
                   ],
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    key: const Key('save-post'),
-                    onPressed: _busy ? null : _save,
-                    child: Text(
-                      _busy
-                          ? tr.editorSaving
-                          : widget.post == null
-                          ? tr.editorPublish
-                          : tr.editorSaveEdit,
-                    ),
+                  const SizedBox(height: 28),
+                  Row(
+                    children: [
+                      const Spacer(),
+                      SizedBox(
+                        width: wide ? 180 : 120,
+                        child: OutlinedButton(
+                          onPressed: _busy ? null : _close,
+                          child: Text(tr.commonCancel),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      SizedBox(
+                        width: wide ? 180 : 160,
+                        child: FilledButton(
+                          key: const Key('save-post'),
+                          onPressed: _busy ? null : _save,
+                          child: Text(
+                            _busy
+                                ? tr.editorSaving
+                                : widget.post == null
+                                ? tr.editorPublish
+                                : tr.editorSaveEdit,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -321,6 +372,6 @@ class _PostEditorPageState extends State<PostEditorPage> {
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

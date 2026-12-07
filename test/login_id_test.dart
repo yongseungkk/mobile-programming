@@ -72,6 +72,8 @@ void main() {
     });
 
     Future<void> signupWith(WidgetTester tester, String id) async {
+      // 2026-12-07 디자인: 카드가 길어져 [회원가입] 버튼이 화면 아래에 있다.
+      await tester.ensureVisible(find.byKey(const Key('auth-mode')));
       await tester.tap(find.byKey(const Key('auth-mode')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('display-name')), '도원');
@@ -105,8 +107,10 @@ void main() {
 
     testWidgets('가입 화면에 비밀번호는 찾을 수 없다고 알린다', (tester) async {
       await open(tester);
+      await tester.ensureVisible(find.byKey(const Key('auth-mode')));
       await tester.tap(find.byKey(const Key('auth-mode')));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(tr.authPasswordNoRecovery));
       expect(find.text(tr.authPasswordNoRecovery), findsOneWidget);
     });
 

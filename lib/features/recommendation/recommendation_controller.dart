@@ -45,10 +45,7 @@ class RecommendationController extends ChangeNotifier {
       phase == RecommendationPhase.requesting ||
       phase == RecommendationPhase.loadingContext;
   List<PantryIngredient> get usableIngredients =>
-      contextData?.ingredients.where((e) => !e.isExpired(clock())).toList() ??
-      [];
-  int get expiredCount =>
-      (contextData?.ingredients.length ?? 0) - usableIngredients.length;
+      contextData?.ingredients.toList() ?? [];
   String? get inputIssue {
     if (contextData == null) return tr.recLoadFirst;
     if (contextData!.survey == null) return tr.recNeedSurvey;

@@ -20,11 +20,9 @@ class _IngredientDraft {
   _IngredientDraft(PantryIngredient item)
     : id = item.id,
       name = TextEditingController(text: item.name),
-      quantity = TextEditingController(text: item.quantity),
-      expires = item.expiresOn;
+      quantity = TextEditingController(text: item.quantity);
   final String id;
   final TextEditingController name, quantity;
-  DateTime? expires;
   void dispose() {
     name.dispose();
     quantity.dispose();
@@ -87,7 +85,6 @@ class _ContextEditorScreenState extends State<ContextEditorScreen> {
                   id: i.id,
                   name: i.name.text.trim(),
                   quantity: i.quantity.text.trim(),
-                  expiresOn: i.expires,
                 ),
               )
               .toList(),
@@ -184,47 +181,6 @@ class _ContextEditorScreenState extends State<ContextEditorScreen> {
                               counterText: '',
                             ),
                             validator: _required,
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              TextButton.icon(
-                                onPressed: saving
-                                    ? null
-                                    : () async {
-                                        final date = await showDatePicker(
-                                          context: context,
-                                          initialDate:
-                                              item.expires ?? DateTime.now(),
-                                          firstDate: DateTime(2000),
-                                          lastDate: DateTime(2100),
-                                        );
-                                        if (date != null && mounted) {
-                                          setState(() => item.expires = date);
-                                        }
-                                      },
-                                icon: const Icon(
-                                  Icons.calendar_today_outlined,
-                                  size: 16,
-                                ),
-                                label: Text(
-                                  item.expires == null
-                                      ? tr.ctxAddExpiry
-                                      : item.expires!
-                                            .toIso8601String()
-                                            .substring(0, 10),
-                                ),
-                              ),
-                              if (item.expires != null)
-                                TextButton(
-                                  onPressed: saving
-                                      ? null
-                                      : () =>
-                                            setState(() => item.expires = null),
-                                  child: Text(tr.ctxClearExpiry),
-                                ),
-                            ],
                           ),
                         ],
                       ),

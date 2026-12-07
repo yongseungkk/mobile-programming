@@ -4,14 +4,12 @@
     {
       "id": "egg",
       "name": "달걀",
-      "quantity": "4개",
-      "expiresOn": "2026-11-27"
+      "quantity": "4개"
     },
     {
-      "id": "old",
+      "id": "milk",
       "name": "우유",
-      "quantity": "1개",
-      "expiresOn": "2026-11-25"
+      "quantity": "1개"
     }
   ],
   "survey": {

@@ -39,30 +39,10 @@ class LocalContextRepository implements CookingContextRepository {
 
 CookingContext sampleContext(DateTime now) => CookingContext(
   ingredients: [
-    PantryIngredient(
-      id: 'egg',
-      name: '달걀',
-      quantity: '4개',
-      expiresOn: now.add(const Duration(days: 2)),
-    ),
-    PantryIngredient(
-      id: 'rice',
-      name: '밥',
-      quantity: '2공기',
-      expiresOn: now.add(const Duration(days: 1)),
-    ),
-    PantryIngredient(
-      id: 'onion',
-      name: '양파',
-      quantity: '1개',
-      expiresOn: now.add(const Duration(days: 5)),
-    ),
-    PantryIngredient(
-      id: 'tofu',
-      name: '두부',
-      quantity: '1모',
-      expiresOn: now.add(const Duration(days: 3)),
-    ),
+    PantryIngredient(id: 'egg', name: '달걀', quantity: '4개'),
+    PantryIngredient(id: 'rice', name: '밥', quantity: '2공기'),
+    PantryIngredient(id: 'onion', name: '양파', quantity: '1개'),
+    PantryIngredient(id: 'tofu', name: '두부', quantity: '1모'),
   ],
   survey: const CookingSurvey(),
 );

@@ -119,7 +119,6 @@ void main() {
       expect(tr.recFridge(3), 'My fridge · 3 items');
       expect(tr.postLikeCount(1), '1 like');
       expect(tr.postLikeCount(2), '2 likes');
-      expect(tr.recExpiredExcluded(1), startsWith('1 expired ingredient will'));
     });
 
     test('마이페이지 숫자 이름이 실제 내용과 맞다 (E8)', () {

@@ -92,12 +92,8 @@ Map<String, dynamic> buildMealPlanBody({
   required String language,
 }) {
   final survey = context.survey!;
-  final fridge = [
-    for (final i in context.ingredients)
-      if (!i.isExpired(today)) i,
-  ];
   final base = RecommendationRequest(
-    ingredients: fridge.take(40).toList(),
+    ingredients: context.ingredients.take(40).toList(),
     survey: survey,
     maxMinutes: survey.maxMinutes,
     servings: survey.servings,

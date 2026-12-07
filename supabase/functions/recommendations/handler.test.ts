@@ -13,7 +13,7 @@ const ENV = {
 function body(): any {
   return {
     today: '2026-11-26', maxMinutes: 20, servings: 1, note: '',
-    ingredients: [{ id: 'egg', name: '달걀', quantity: '4개', expiresOn: null }],
+    ingredients: [{ id: 'egg', name: '달걀', quantity: '4개' }],
     survey: {
       allergies: [], dislikes: [], preferredCuisines: ['한식'],
       diet: '제한 없음', spiceLevel: '순한 맛', skillLevel: '초보', maxMinutes: 20, servings: 1,

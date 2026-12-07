@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/app_theme.dart';
+import '../../core/failures.dart';
 import '../../integration/team_context_mapper.dart';
 import '../../integration/fridge_adder.dart';
 import '../../integration/team_recommendation_tab.dart';
 import '../../l10n/l10n.dart';
 import '../cooked/cooked.dart';
 import '../auth/auth_repository.dart';
+import '../auth/login_id.dart';
 import '../community/community_page.dart';
 import '../community/post_repository.dart';
 import '../community/saved_posts_page.dart';
@@ -119,13 +122,32 @@ class _HomeShellState extends State<HomeShell> {
     }
   }
 
+  bool _signingOut = false;
+
+  /// 마이페이지 [로그아웃]. 실패하면 안내만 띄운다(로그인 화면으로는 인증 상태가 바뀌면 자동으로 간다).
+  Future<void> _signOut() async {
+    if (_signingOut) return;
+    _signingOut = true;
+    try {
+      await widget.authRepository.signOut();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(failureMessage(error))));
+      }
+    } finally {
+      _signingOut = false;
+    }
+  }
+
   Future<void> _renameAccount(String name) async {
     final user = await widget.authRepository.updateDisplayName(name);
     if (mounted) setState(() => _user = user);
   }
 
   Future<void> _openSaved() async {
-    await Navigator.of(context).push<void>(
+    await _tabNavigator.push<void>(
       MaterialPageRoute(
         builder: (_) =>
             SavedPostsPage(user: _user, repository: widget.postRepository),
@@ -293,7 +315,7 @@ class _HomeShellState extends State<HomeShell> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _openCooked() => Navigator.of(context).push<void>(
+  Future<void> _openCooked() => _tabNavigator.push<void>(
     MaterialPageRoute(
       builder: (_) =>
           CookedDishesPage(controller: _cooked, posts: widget.postRepository),
@@ -347,44 +369,93 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    body: IndexedStack(
-      index: _index,
-      children: [for (final tab in HomeTab.values) _tab(tab)],
+  /// 탭 아이콘·이름. 아래 탭과 왼쪽 세로 메뉴가 같이 쓴다.
+  List<({IconData icon, IconData selected, String label})> get _navItems => [
+    (
+      icon: Icons.kitchen_outlined,
+      selected: Icons.kitchen,
+      label: tr.navIngredients,
     ),
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: _index,
-      onDestinationSelected: _select,
-      destinations: [
-        NavigationDestination(
-          icon: const Icon(Icons.kitchen_outlined),
-          selectedIcon: const Icon(Icons.kitchen),
-          label: tr.navIngredients,
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.restaurant_menu_outlined),
-          selectedIcon: const Icon(Icons.restaurant_menu),
-          label: tr.navRecommend,
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.forum_outlined),
-          selectedIcon: const Icon(Icons.forum),
-          label: tr.navCommunity,
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.person_outline),
-          selectedIcon: const Icon(Icons.person),
-          label: tr.navMyPage,
-        ),
-      ],
+    (
+      icon: Icons.receipt_long_outlined,
+      selected: Icons.receipt_long,
+      label: tr.navRecommend,
+    ),
+    (
+      icon: Icons.chat_bubble_outline,
+      selected: Icons.chat_bubble,
+      label: tr.navCommunity,
+    ),
+    (icon: Icons.person_outline, selected: Icons.person, label: tr.navMyPage),
+  ];
+
+  /// 탭마다 자기 화면 이동을 갖는다(2026-12-07 디자인): 레시피·글 같은 다음 화면을 열어도
+  /// 왼쪽 메뉴(넓은 화면)·아래 탭이 그대로 보인다. 안드로이드 뒤로가기는 지금 탭의 화면부터 닫는다.
+  late final List<GlobalKey<NavigatorState>> _navKeys = [
+    for (final _ in HomeTab.values) GlobalKey<NavigatorState>(),
+  ];
+
+  /// 지금 탭의 화면 이동. 홈에서 여는 화면(즐겨찾기·만든 요리)도 메뉴가 보이게 여기로 연다.
+  NavigatorState get _tabNavigator =>
+      _navKeys[_index].currentState ?? Navigator.of(context);
+
+  Widget _tabStack(HomeTab tab) => NavigatorPopHandler(
+    enabled: tab.index == _index,
+    onPop: () => _navKeys[tab.index].currentState?.maybePop(),
+    child: Navigator(
+      key: _navKeys[tab.index],
+      pages: [MaterialPage<void>(key: ValueKey(tab), child: _tab(tab))],
+      onDidRemovePage: (_) {},
     ),
   );
+
+  @override
+  Widget build(BuildContext context) {
+    final body = IndexedStack(
+      index: _index,
+      children: [for (final tab in HomeTab.values) _tabStack(tab)],
+    );
+    // 태블릿 가로처럼 넓으면 디자인대로 왼쪽 세로 메뉴(2026-12-07).
+    if (AppTheme.isWide(context)) {
+      return Scaffold(
+        body: Row(
+          children: [
+            _SideNav(
+              key: const Key('side-nav'),
+              items: _navItems,
+              selected: _index,
+              onSelect: _select,
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(child: body),
+          ],
+        ),
+      );
+    }
+    return Scaffold(
+      body: body,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: _select,
+        destinations: [
+          for (final item in _navItems)
+            NavigationDestination(
+              icon: Icon(item.icon),
+              selectedIcon: Icon(item.selected, color: AppTheme.green),
+              label: item.label,
+            ),
+        ],
+      ),
+    );
+  }
 
   Widget _tab(HomeTab tab) {
     if (!_opened.contains(tab.index)) return const SizedBox.shrink();
     return switch (tab) {
-      HomeTab.ingredients => IngredientPage(controller: _ingredients),
+      HomeTab.ingredients => IngredientPage(
+        controller: _ingredients,
+        onGetRecipes: () => _select(HomeTab.recommendation.index),
+      ),
       HomeTab.recommendation => TeamRecommendationTab(
         key: ValueKey(_recommendationVersion),
         loadSavedContext: _loadRecommendationContext,
@@ -416,7 +487,10 @@ class _HomeShellState extends State<HomeShell> {
         ),
         onOpenSaved: _openSaved,
         onOpenCooked: _openCooked,
-        onOpenSettings: () => Navigator.of(context).push(
+        // 2026-12-07 디자인: 계정 카드에 아이디, 아래 [로그아웃].
+        loginId: displayLoginId(_user.email),
+        onLogout: _signOut,
+        onOpenSettings: () => _tabNavigator.push(
           MaterialPageRoute<void>(
             builder: (_) => SettingsPage(
               user: _user,
@@ -444,4 +518,84 @@ Future<void> _waitUntil(Listenable listenable, bool Function() done) {
   listenable.addListener(check);
   check();
   return completer.future.whenComplete(() => listenable.removeListener(check));
+}
+
+/// 디자인의 왼쪽 세로 메뉴: 위에 FreshPlate, 아래로 아이콘+이름. 고른 칸은 연초록 바탕·초록 글씨.
+class _SideNav extends StatelessWidget {
+  const _SideNav({
+    super.key,
+    required this.items,
+    required this.selected,
+    required this.onSelect,
+  });
+  final List<({IconData icon, IconData selected, String label})> items;
+  final int selected;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 190,
+    child: SafeArea(
+      right: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 28, 12, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Padding(
+              padding: EdgeInsets.only(left: 12, bottom: 44),
+              child: CookingBrand(),
+            ),
+            for (final (i, item) in items.indexed) ...[
+              Material(
+                color: i == selected ? AppTheme.greenSoft : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppTheme.radius),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(AppTheme.radius),
+                  onTap: () => onSelect(i),
+                  child: Semantics(
+                    selected: i == selected,
+                    button: true,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 16,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            i == selected ? item.selected : item.icon,
+                            size: 20,
+                            color: i == selected
+                                ? AppTheme.green
+                                : AppTheme.ink,
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              item.label,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: i == selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w400,
+                                color: i == selected
+                                    ? AppTheme.green
+                                    : AppTheme.ink,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
 }

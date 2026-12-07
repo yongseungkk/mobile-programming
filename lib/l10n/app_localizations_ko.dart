@@ -9,7 +9,7 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get appTitle => 'Cooking · 오늘의 부엌';
+  String get appTitle => 'FreshPlate';
 
   @override
   String get settingsLanguage => '언어';
@@ -124,6 +124,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authSwitchToSignup => '처음 오셨나요? 회원가입';
 
   @override
+  String get authNoAccount => '아직 계정이 없나요?';
+
+  @override
+  String get authCreateAccount => '계정 만들기';
+
+  @override
   String get authCheckEmailTitle => '인증 메일을 확인해 주세요';
 
   @override
@@ -219,6 +225,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get communityTitle => '우리의 부엌';
+
+  @override
+  String get communityAllPosts => '전체 글';
+
+  @override
+  String get communityMyPosts => '내 글';
+
+  @override
+  String get communityColAuthor => '작성자';
+
+  @override
+  String get communityColDate => '날짜';
+
+  @override
+  String get communityNoMine => '아직 내가 쓴 글이 없어요.';
 
   @override
   String get communitySubtitle => '맛있었던 한 끼와 작은 요리 팁을 나눠 보세요.';
@@ -397,6 +418,26 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ingEmpty => '아직 재료가 없어요. 위에서 식재료를 추가해 주세요.';
+
+  @override
+  String get ingSelectedTitle => '고른 재료';
+
+  @override
+  String get ingNoneSelected => '고른 재료가 없어요.';
+
+  @override
+  String ingSelectedCount(int count) {
+    return '$count개 선택';
+  }
+
+  @override
+  String get ingGetRecipes => '메뉴 추천받기';
+
+  @override
+  String get ingCheckedNote => '체크한 재료로 메뉴를 추천해요.';
+
+  @override
+  String get ingAutoSaveNote => '바뀐 내용은 자동으로 저장돼요.';
 
   @override
   String ingManage(String name) {
@@ -579,6 +620,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get myStatWritten => '내가 쓴 글';
+
+  @override
+  String get myAccount => '계정';
+
+  @override
+  String get myPreferences => '취향';
+
+  @override
+  String get myAllergies => '알레르기';
+
+  @override
+  String get myCookingLevel => '요리 실력';
 
   @override
   String get myStatCooked => '요리한 메뉴';
@@ -926,17 +979,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recNoIngredients => '저장된 재료가 없어요. 재료 관리에서 추가해 주세요.';
 
   @override
-  String get recExpired => ' · 기한 지남';
-
-  @override
-  String get recExpiresToday => ' · 오늘까지';
-
-  @override
-  String recExpiredExcluded(int count) {
-    return '기한이 지난 재료 $count개는 추천 요청에서 제외해요.';
-  }
-
-  @override
   String get recNoSurvey => '아직 저장된 설문이 없어요.';
 
   @override
@@ -1038,12 +1080,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ctxQuantity => '보유량 (예: 2개, 200g)';
 
   @override
-  String get ctxAddExpiry => '기한 등록 (선택)';
-
-  @override
-  String get ctxClearExpiry => '기한 지우기';
-
-  @override
   String get ctxAddIngredient => '재료 추가';
 
   @override
@@ -1123,6 +1159,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get editorRemovePhoto => '사진 빼기';
+
+  @override
+  String get editorPhotoOptional => '사진 (선택)';
 
   @override
   String get editorPhotoError => '사진을 불러오지 못했어요. 다른 사진을 골라 주세요.';

@@ -104,10 +104,7 @@ class _AuthPageState extends State<AuthPage> {
           _confirm.clear();
         }
       } else {
-        await widget.repository.signIn(
-          email: email,
-          password: _password.text,
-        );
+        await widget.repository.signIn(email: email, password: _password.text);
         await _saveRememberedId(input);
       }
     } catch (error) {
@@ -169,67 +166,64 @@ class _AuthPageState extends State<AuthPage> {
     _confirm.clear();
   }
 
+  // FreshPlate 디자인(2026-12-07): 왼쪽 위 로고, 가운데 흰 카드, 칸 이름은 입력칸 위에.
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 900;
+          final wide = constraints.maxWidth >= AppTheme.wideWidth;
           return SingleChildScrollView(
             padding: EdgeInsets.symmetric(
-              horizontal: wide ? 48 : 24,
-              vertical: 28,
+              horizontal: wide ? 36 : 16,
+              vertical: wide ? 28 : 20,
             ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1080),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const CookingBrand(),
-                    const SizedBox(height: 36),
-                    if (wide)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          const Expanded(child: _Welcome()),
-                          const SizedBox(width: 64),
-                          SizedBox(width: 430, child: _card()),
-                        ],
-                      )
-                    else
-                      Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 460),
-                          child: _card(),
-                        ),
-                      ),
-                    const SizedBox(height: 32),
-                    Center(
-                      child: Text(
-                        tr.authTagline,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Color(0xFF728173),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const CookingBrand(size: 26),
+                SizedBox(height: wide ? 56 : 28),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: _signup ? 610 : 500),
+                    child: _card(),
+                  ),
                 ),
-              ),
+                const SizedBox(height: 24),
+              ],
             ),
           );
         },
       ),
     ),
   );
+
+  /// 입력칸 위의 굵은 칸 이름.
+  Widget _label(String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      text,
+      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+    ),
+  );
+
+  Widget _showButton() => IconButton(
+    onPressed: _busy ? null : () => setState(() => _obscure = !_obscure),
+    tooltip: _obscure ? tr.authShowPassword : tr.authHidePassword,
+    icon: Icon(
+      _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+      size: 20,
+      color: AppTheme.muted,
+    ),
+  );
+
   Widget _card() => Container(
-    padding: const EdgeInsets.all(28),
+    key: const Key('auth-card'),
+    padding: const EdgeInsets.fromLTRB(42, 40, 42, 40),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(28),
-      border: Border.all(color: const Color(0xFFE3E8DC)),
+      borderRadius: BorderRadius.circular(AppTheme.radius),
+      border: Border.all(color: AppTheme.line),
     ),
     child: _confirmationEmail != null
         ? _confirmation()
@@ -240,23 +234,15 @@ class _AuthPageState extends State<AuthPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    _signup ? tr.authSignupTitle : tr.authLoginTitle,
+                    _signup ? tr.authSignup : tr.authLogin,
                     style: const TextStyle(
-                      fontSize: 25,
-                      height: 1.4,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    _signup ? tr.authSignupSubtitle : tr.authLoginSubtitle,
-                    style: const TextStyle(
-                      color: Color(0xFF728173),
-                      height: 1.7,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 28),
                   if (_signup) ...[
+                    _label(tr.fieldNickname),
                     TextFormField(
                       key: const Key('display-name'),
                       controller: _name,
@@ -273,12 +259,12 @@ class _AuthPageState extends State<AuthPage> {
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
                         errorMaxLines: 3,
-                        labelText: tr.fieldNickname,
-                        prefixIcon: Icon(Icons.person_outline),
+                        hintText: tr.fieldNickname,
                       ),
                     ),
                     const SizedBox(height: 14),
                   ],
+                  _label(tr.fieldLoginId),
                   TextFormField(
                     key: const Key('email'),
                     controller: _email,
@@ -291,15 +277,15 @@ class _AuthPageState extends State<AuthPage> {
                     enableSuggestions: false,
                     autofillHints: const [AutofillHints.username],
                     decoration: InputDecoration(
-                      labelText: tr.fieldLoginId,
+                      hintText: tr.fieldLoginId,
                       helperText: tr.authLoginIdHint,
                       // 좁은 화면에서 안내가 잘리지 않게 (2026-12-02 웹 확인).
                       helperMaxLines: 3,
                       errorMaxLines: 3,
-                      prefixIcon: Icon(Icons.person_outline),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 18),
+                  _label(tr.fieldPassword),
                   TextFormField(
                     key: const Key('password'),
                     controller: _password,
@@ -321,30 +307,16 @@ class _AuthPageState extends State<AuthPage> {
                       if (!_signup) _submit();
                     },
                     decoration: InputDecoration(
-                      labelText: tr.fieldPassword,
+                      hintText: tr.fieldPassword,
                       helperText: _signup ? tr.authPasswordHelper : null,
                       helperMaxLines: 3,
                       errorMaxLines: 3,
-                      prefixIcon: const Icon(Icons.lock_outline),
-                      suffixIcon: IconButton(
-                        onPressed: _busy
-                            ? null
-                            : () => setState(() {
-                                _obscure = !_obscure;
-                              }),
-                        tooltip: _obscure
-                            ? tr.authShowPassword
-                            : tr.authHidePassword,
-                        icon: Icon(
-                          _obscure
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                        ),
-                      ),
+                      suffixIcon: _showButton(),
                     ),
                   ),
                   if (_signup) ...[
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 18),
+                    _label(tr.fieldPasswordConfirm),
                     TextFormField(
                       key: const Key('password-confirm'),
                       controller: _confirm,
@@ -358,21 +330,21 @@ class _AuthPageState extends State<AuthPage> {
                           ? null
                           : tr.authPasswordMismatch,
                       decoration: InputDecoration(
-                        labelText: tr.fieldPasswordConfirm,
-                        prefixIcon: Icon(Icons.lock_outline),
+                        hintText: tr.fieldPasswordConfirm,
+                        suffixIcon: _showButton(),
                       ),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       tr.authPasswordNoRecovery,
                       style: const TextStyle(
-                        color: Color(0xFFB4532A),
-                        fontWeight: FontWeight.w600,
+                        color: AppTheme.danger,
+                        fontSize: 13,
                         height: 1.5,
                       ),
                     ),
                   ],
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 8),
                   Row(
                     children: [
                       Checkbox(
@@ -382,37 +354,82 @@ class _AuthPageState extends State<AuthPage> {
                             ? null
                             : (v) => setState(() => _rememberId = v ?? false),
                       ),
-                      Flexible(child: Text(tr.authRememberId)),
+                      Flexible(
+                        child: Text(
+                          tr.authRememberId,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppTheme.muted,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   if (_error != null) ...[
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
                     NoticeBox(_error!, error: true),
                   ],
                   const SizedBox(height: 24),
-                  FilledButton(
-                    key: const Key('auth-submit'),
-                    onPressed: _busy ? null : _submit,
-                    child: _busy
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(_signup ? tr.authSignup : tr.authLogin),
-                  ),
-                  const SizedBox(height: 16),
-                  TextButton(
-                    key: const Key('auth-mode'),
-                    onPressed: _busy ? null : _toggle,
-                    child: Text(
-                      _signup ? tr.authSwitchToLogin : tr.authSwitchToSignup,
+                  if (_signup)
+                    // 가입: [취소] + [계정 만들기] (디자인 2쪽)
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: OutlinedButton(
+                            key: const Key('auth-mode'),
+                            onPressed: _busy ? null : _toggle,
+                            child: Text(tr.commonCancel),
+                          ),
+                        ),
+                        const SizedBox(width: 20),
+                        Expanded(flex: 4, child: _submitButton()),
+                      ],
+                    )
+                  else ...[
+                    // 로그인: [로그인], 구분선, [아직 계정이 없나요?] + [회원가입] (디자인 1쪽)
+                    _submitButton(),
+                    const SizedBox(height: 40),
+                    const Divider(height: 1),
+                    const SizedBox(height: 22),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            tr.authNoAccount,
+                            style: const TextStyle(
+                              color: AppTheme.muted,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 185,
+                          child: OutlinedButton(
+                            key: const Key('auth-mode'),
+                            onPressed: _busy ? null : _toggle,
+                            child: Text(tr.authSignup),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
           ),
+  );
+
+  Widget _submitButton() => FilledButton(
+    key: const Key('auth-submit'),
+    onPressed: _busy ? null : _submit,
+    child: _busy
+        ? const SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : Text(_signup ? tr.authCreateAccount : tr.authLogin),
   );
   Widget _confirmation() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -455,67 +472,6 @@ class _AuthPageState extends State<AuthPage> {
       TextButton(
         onPressed: _busy ? null : _resend,
         child: Text(_busy ? tr.authSending : tr.authResend),
-      ),
-    ],
-  );
-}
-
-class _Welcome extends StatelessWidget {
-  const _Welcome();
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: const Color(0xFFE7EEDF),
-          borderRadius: BorderRadius.circular(30),
-        ),
-        child: Text(
-          tr.authHeroBadge,
-          style: TextStyle(color: AppTheme.green, fontWeight: FontWeight.w600),
-        ),
-      ),
-      const SizedBox(height: 24),
-      Text(
-        tr.authHeroTitle,
-        style: TextStyle(
-          fontSize: 46,
-          height: 1.25,
-          letterSpacing: -2,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-      const SizedBox(height: 20),
-      Text(
-        tr.authHeroBody,
-        style: TextStyle(fontSize: 16, height: 1.9, color: Color(0xFF6B7B6B)),
-      ),
-      const SizedBox(height: 38),
-      Container(
-        height: 208,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: const Color(0xFFE9EEDC),
-          borderRadius: BorderRadius.circular(28),
-        ),
-        child: const Stack(
-          alignment: Alignment.center,
-          children: [
-            Positioned(
-              left: 24,
-              top: 24,
-              child: Icon(Icons.eco, size: 54, color: Color(0xFF8AAB75)),
-            ),
-            Icon(Icons.ramen_dining, size: 116, color: AppTheme.green),
-            Positioned(
-              right: 20,
-              bottom: 22,
-              child: Icon(Icons.restaurant, size: 40, color: Color(0xFFC39455)),
-            ),
-          ],
-        ),
       ),
     ],
   );

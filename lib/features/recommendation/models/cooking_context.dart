@@ -1,51 +1,21 @@
-/// Team integration contract. Dates are local calendar dates, not UTC instants.
+/// Team integration contract.
+/// 유통기한(expiresOn)은 2026-12-03에 뺐다. 예전에 저장된 값이 있어도 읽을 때 버린다.
 class PantryIngredient {
   const PantryIngredient({
     required this.id,
     required this.name,
     required this.quantity,
-    this.expiresOn,
   });
   final String id;
   final String name;
   final String quantity;
-  final DateTime? expiresOn;
 
-  int? daysLeft(DateTime now) => expiresOn == null
-      ? null
-      : DateTime.utc(
-          expiresOn!.year,
-          expiresOn!.month,
-          expiresOn!.day,
-        ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
-  bool isExpired(DateTime now) => (daysLeft(now) ?? 0) < 0;
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'quantity': quantity,
-    'expiresOn': expiresOn == null
-        ? null
-        : '${expiresOn!.year.toString().padLeft(4, '0')}-${expiresOn!.month.toString().padLeft(2, '0')}-${expiresOn!.day.toString().padLeft(2, '0')}',
-  };
-  factory PantryIngredient.fromJson(Map<String, dynamic> j) {
-    final date = j['expiresOn'];
-    DateTime? parsed;
-    if (date != null) {
-      if (date is! String || !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(date)) {
-        throw const FormatException('expiresOn must be YYYY-MM-DD');
-      }
-      parsed = DateTime.tryParse(date);
-      if (parsed == null || parsed.toIso8601String().substring(0, 10) != date) {
-        throw const FormatException('Invalid calendar date');
-      }
-    }
-    return PantryIngredient(
-      id: requiredText(j['id'], 'id'),
-      name: requiredText(j['name'], 'name'),
-      quantity: requiredText(j['quantity'], 'quantity'),
-      expiresOn: parsed,
-    );
-  }
+  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'quantity': quantity};
+  factory PantryIngredient.fromJson(Map<String, dynamic> j) => PantryIngredient(
+    id: requiredText(j['id'], 'id'),
+    name: requiredText(j['name'], 'name'),
+    quantity: requiredText(j['quantity'], 'quantity'),
+  );
 }
 
 class CookingSurvey {

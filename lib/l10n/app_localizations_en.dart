@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Cooking · Today\'s Kitchen';
+  String get appTitle => 'FreshPlate';
 
   @override
   String get settingsLanguage => 'Language';
@@ -129,6 +129,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSwitchToSignup => 'New here? Sign up';
 
   @override
+  String get authNoAccount => 'No account yet?';
+
+  @override
+  String get authCreateAccount => 'Create account';
+
+  @override
   String get authCheckEmailTitle => 'Check your email';
 
   @override
@@ -238,6 +244,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get communityTitle => 'Our kitchen';
+
+  @override
+  String get communityAllPosts => 'All posts';
+
+  @override
+  String get communityMyPosts => 'My posts';
+
+  @override
+  String get communityColAuthor => 'Author';
+
+  @override
+  String get communityColDate => 'Date';
+
+  @override
+  String get communityNoMine => 'You have not written any posts yet.';
 
   @override
   String get communitySubtitle =>
@@ -429,6 +450,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ingEmpty => 'No ingredients yet. Add one above.';
 
   @override
+  String get ingSelectedTitle => 'Selected ingredients';
+
+  @override
+  String get ingNoneSelected => 'No ingredients selected.';
+
+  @override
+  String ingSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get ingGetRecipes => 'Get recipes';
+
+  @override
+  String get ingCheckedNote => 'Checked items are used for recipes.';
+
+  @override
+  String get ingAutoSaveNote => 'Changes are saved automatically.';
+
+  @override
   String ingManage(String name) {
     return 'Manage $name';
   }
@@ -615,6 +656,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myStatWritten => 'My posts';
+
+  @override
+  String get myAccount => 'Account';
+
+  @override
+  String get myPreferences => 'Preferences';
+
+  @override
+  String get myAllergies => 'Allergies';
+
+  @override
+  String get myCookingLevel => 'Cooking level';
 
   @override
   String get myStatCooked => 'Meals cooked';
@@ -1004,23 +1057,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No saved ingredients. Add some in ingredient management.';
 
   @override
-  String get recExpired => ' · expired';
-
-  @override
-  String get recExpiresToday => ' · use by today';
-
-  @override
-  String recExpiredExcluded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count expired ingredients will',
-      one: '1 expired ingredient will',
-    );
-    return '$_temp0 be left out of the request.';
-  }
-
-  @override
   String get recNoSurvey => 'No saved survey yet.';
 
   @override
@@ -1123,12 +1159,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ctxQuantity => 'Amount (e.g. 2, 200g)';
 
   @override
-  String get ctxAddExpiry => 'Add a use-by date (optional)';
-
-  @override
-  String get ctxClearExpiry => 'Clear use-by date';
-
-  @override
   String get ctxAddIngredient => 'Add ingredient';
 
   @override
@@ -1209,6 +1239,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editorRemovePhoto => 'Remove photo';
+
+  @override
+  String get editorPhotoOptional => 'Photo (optional)';
 
   @override
   String get editorPhotoError =>

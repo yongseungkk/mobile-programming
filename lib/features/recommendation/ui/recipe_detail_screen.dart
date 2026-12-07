@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/app_theme.dart';
 import '../models/recipe.dart';
 import 'package:cooking/l10n/l10n.dart';
 
@@ -43,134 +44,192 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       ..showSnackBar(SnackBar(content: Text(error ?? tr.cookedDone)));
   }
 
+  // FreshPlate 디자인(2026-12-07, PDF 8쪽): 뒤로·요리 이름·시간 머리, 왼쪽 재료 카드, 오른쪽 만드는 법 카드.
   @override
   Widget build(BuildContext context) {
     final r = widget.recipe;
+    final wide = AppTheme.isWide(context);
+    final missing = r.ingredients.where((i) => i.pantryId == null).length;
     return Scaffold(
-      appBar: AppBar(title: Text(tr.recipeDetailTitle)),
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
-            child: ListView(
-              padding: const EdgeInsets.all(24),
-              children: [
-                const Icon(
-                  Icons.ramen_dining_rounded,
-                  size: 72,
-                  color: Color(0xff21634e),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  r.title,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  tr.recipeMeta(r.minutes, r.servings, trValue(r.difficulty)),
-                ),
-                const SizedBox(height: 16),
-                Text(r.summary),
-                const SizedBox(height: 24),
-                _heading(context, tr.recipeIngredients),
-                ...r.ingredients.map(
-                  (i) => widget.showPantryStatus
-                      ? ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(
-                            i.pantryId == null
-                                ? Icons.shopping_bag_outlined
-                                : Icons.check_circle_outline,
-                            color: i.pantryId == null
-                                ? Colors.deepOrange
-                                : const Color(0xff21634e),
-                          ),
-                          title: Text(trValue(i.name)),
-                          subtitle: Text(
-                            '${i.quantity} · ${i.pantryId == null ? tr.recipeNeedToBuy : tr.recipeOwnedCheckQty}',
-                          ),
-                        )
-                      : ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.circle, size: 8),
-                          title: Text(trValue(i.name)),
-                          subtitle: Text(i.quantity),
-                        ),
-                ),
-                const SizedBox(height: 24),
-                _heading(context, tr.recipeSteps),
-                const SizedBox(height: 12),
-                LinearProgressIndicator(
-                  value: completed.length / r.steps.length,
-                  minHeight: 6,
-                ),
-                const SizedBox(height: 8),
-                Text(tr.recipeProgress(completed.length, r.steps.length)),
-                ...r.steps.asMap().entries.map(
-                  (e) => CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    value: completed.contains(e.key),
-                    title: Text('${e.key + 1}. ${e.value}'),
-                    onChanged: (checked) => setState(() {
-                      checked == true
-                          ? completed.add(e.key)
-                          : completed.remove(e.key);
-                    }),
-                  ),
-                ),
-                if (completed.length == r.steps.length)
-                  Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Text(
-                      tr.recipeDone,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 20,
-                      ),
-                    ),
-                  ),
-                if (r.tips.isNotEmpty) ...[
-                  const SizedBox(height: 24),
-                  _heading(context, tr.recipeTips),
-                  ...r.tips.map(
-                    (t) => Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text('• $t'),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 24),
-                if (widget.onCooked != null) ...[
-                  const SizedBox(height: 24),
-                  FilledButton.icon(
-                    key: const Key('cooked-button'),
-                    onPressed: _saving || _cooked ? null : _markCooked,
-                    icon: Icon(
-                      _cooked ? Icons.check : Icons.restaurant_rounded,
-                    ),
-                    label: Text(_cooked ? tr.cookedDone : tr.cookedButton),
-                  ),
-                ],
-                const SizedBox(height: 24),
-                Text(
-                  tr.recipeAllergyWarning,
-                  style: TextStyle(fontSize: 12, color: Color(0xff5d6962)),
-                ),
-              ],
-            ),
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            wide ? 36 : 16,
+            wide ? 28 : 12,
+            wide ? 36 : 16,
+            32,
           ),
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 48),
+              child: Text(
+                tr.recipeDetailTitle,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.green,
+                ),
+              ),
+            ),
+            PageHeader(
+              title: r.title,
+              subtitle: tr.recipeMeta(
+                r.minutes,
+                r.servings,
+                trValue(r.difficulty),
+              ),
+              onBack: () => Navigator.of(context).maybePop(),
+            ),
+            if (r.summary.trim().isNotEmpty) ...[
+              Text(
+                r.summary,
+                style: const TextStyle(fontSize: 15, height: 1.6),
+              ),
+              const SizedBox(height: 20),
+            ],
+            WideSplit(
+              leftFlex: 37,
+              rightFlex: 73,
+              left: _ingredientsCard(r, missing),
+              right: _stepsCard(r),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _heading(BuildContext context, String text) => Text(
-    text,
-    style: Theme.of(
-      context,
-    ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+  /// 재료 카드: 이름 — 양(오른쪽 회색), 줄마다 선. 냉장고에 없는 재료는 "사야 해요" 표시.
+  Widget _ingredientsCard(Recipe r, int missing) => SectionCard(
+    title: tr.recipeIngredients,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final i in r.ingredients)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: AppTheme.line)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        trValue(i.name),
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                      if (widget.showPantryStatus) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          i.pantryId == null
+                              ? tr.recipeNeedToBuy
+                              : tr.recipeOwnedCheckQty,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: i.pantryId == null
+                                ? AppTheme.danger
+                                : AppTheme.muted,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  i.quantity,
+                  style: const TextStyle(color: AppTheme.muted, fontSize: 14),
+                ),
+              ],
+            ),
+          ),
+        if (widget.showPantryStatus && missing == 0) ...[
+          const SizedBox(height: 24),
+          Text(
+            tr.recAllOwned,
+            style: const TextStyle(color: AppTheme.green, fontSize: 13),
+          ),
+        ],
+      ],
+    ),
+  );
+
+  /// 만드는 법 카드: 진행 막대, 단계 체크, 팁, [오늘 이걸로 만들었어요], 알레르기 안내.
+  Widget _stepsCard(Recipe r) => SectionCard(
+    title: tr.recipeSteps,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LinearProgressIndicator(
+          value: completed.length / r.steps.length,
+          minHeight: 6,
+          color: AppTheme.green,
+          backgroundColor: AppTheme.greenSoft,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          tr.recipeProgress(completed.length, r.steps.length),
+          style: const TextStyle(color: AppTheme.muted, fontSize: 13),
+        ),
+        const SizedBox(height: 8),
+        ...r.steps.asMap().entries.map(
+          (e) => CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: completed.contains(e.key),
+            title: Text(
+              '${e.key + 1}. ${e.value}',
+              style: const TextStyle(fontSize: 15, height: 1.5),
+            ),
+            onChanged: (checked) => setState(() {
+              checked == true ? completed.add(e.key) : completed.remove(e.key);
+            }),
+          ),
+        ),
+        if (completed.length == r.steps.length)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(
+              tr.recipeDone,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+                color: AppTheme.green,
+              ),
+            ),
+          ),
+        if (r.tips.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          Text(
+            tr.recipeTips,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+          ...r.tips.map(
+            (t) => Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text('• $t', style: const TextStyle(height: 1.5)),
+            ),
+          ),
+        ],
+        if (widget.onCooked != null) ...[
+          const SizedBox(height: 28),
+          FilledButton.icon(
+            key: const Key('cooked-button'),
+            onPressed: _saving || _cooked ? null : _markCooked,
+            icon: Icon(_cooked ? Icons.check : Icons.restaurant_rounded),
+            label: Text(_cooked ? tr.cookedDone : tr.cookedButton),
+          ),
+        ],
+        const SizedBox(height: 20),
+        Text(
+          tr.recipeAllergyWarning,
+          style: const TextStyle(fontSize: 12, color: AppTheme.muted),
+        ),
+      ],
+    ),
   );
 }

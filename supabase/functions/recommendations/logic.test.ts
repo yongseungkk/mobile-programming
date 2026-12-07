@@ -9,8 +9,8 @@ function request(): any {
   return {
     today: '2026-11-26',
     ingredients: [
-      { id: 'egg', name: '달걀', quantity: '4개', expiresOn: '2026-11-27' },
-      { id: 'old', name: '우유', quantity: '1개', expiresOn: '2026-11-25' },
+      { id: 'egg', name: '달걀', quantity: '4개' },
+      { id: 'milk', name: '우유', quantity: '1개' },
     ],
     survey: {
       allergies: [], dislikes: [], preferredCuisines: ['한식'],
@@ -38,13 +38,34 @@ function apiError(fn: () => unknown, status: number, code: string) {
   assert.throws(fn, (e: unknown) => e instanceof ApiError && e.status === status && e.code === code);
 }
 
-test('expired ingredient is removed without mutating input', () => {
+test('ingredients are kept as sent without mutating input', () => {
   const data = request();
   const normalized = validateRequest(data);
-  assert.deepEqual(normalized.ingredients.map((i) => i.id), ['egg']);
+  assert.deepEqual(normalized.ingredients, [
+    { id: 'egg', name: '달걀', quantity: '4개' },
+    { id: 'milk', name: '우유', quantity: '1개' },
+  ]);
   assert.equal(data.ingredients.length, 2);
   assert.equal('avoidTitles' in normalized, false);
   assert.equal('packSizes' in normalized, false);
+});
+
+// 유통기한 기능은 뺐다(2026-12-03). 예전 앱이 expiresOn을 보내도 재료를 빼지 않고 AI에도 넘기지 않는다.
+test('expiresOn from old apps is ignored, not used to drop or sent to AI', () => {
+  const data = request();
+  data.ingredients[1].expiresOn = '2026-11-25'; // today보다 이전
+  data.ingredients[0].expiresOn = 'not-a-date';
+  const normalized = validateRequest(data);
+  assert.deepEqual(normalized.ingredients.map((i) => i.id), ['egg', 'milk']);
+  assert.ok(normalized.ingredients.every((i) => !('expiresOn' in i)));
+  const sent = JSON.stringify(buildPayload(normalized, modelConfig({})));
+  assert.equal(sent.includes('expiresOn'), false);
+});
+
+test('prompts no longer mention expiry dates', () => {
+  for (const prompt of [SYSTEM_PROMPT, MEAL_PLAN_PROMPT]) {
+    assert.equal(/expir|shelf-life|A date alone/i.test(prompt), false);
+  }
 });
 
 test('invalid request fields are rejected', () => {
@@ -57,7 +78,6 @@ test('invalid request fields are rejected', () => {
     (d) => { d.language = 'jp'; },
     (d) => { d.avoidTitles = Array(21).fill('a'); },
     (d) => { d.survey.healthNote = 'x'.repeat(501); },
-    (d) => { d.ingredients = [{ id: 'old', name: '우유', quantity: '1개', expiresOn: '2026-11-25' }]; },
   ];
   for (const change of cases) {
     const d = request();
@@ -68,7 +88,7 @@ test('invalid request fields are rejected', () => {
 
 test('soy allergy adds related foods and removes only the tofu recipe', () => {
   const d = request();
-  d.ingredients.push({ id: 'tofu', name: '두부', quantity: '1모', expiresOn: null });
+  d.ingredients.push({ id: 'tofu', name: '두부', quantity: '1모' });
   d.survey.allergies = ['대두'];
   const req = validateRequest(d);
   assert.ok(req.survey.allergyRelatedFoods!.includes('두부'));
@@ -397,7 +417,7 @@ test('dish names follow the answer language, not always Korean (2026-12-03, Engl
 
 test('swapped or unknown pantry ids are fixed by name instead of rejecting the answer (2026-12-03)', () => {
   const d = request();
-  d.ingredients.push({ id: 'potato', name: '감자', quantity: '2개', expiresOn: null });
+  d.ingredients.push({ id: 'potato', name: '감자', quantity: '2개' });
   const req = validateRequest(d);
   const r = recipe({
     ingredients: [

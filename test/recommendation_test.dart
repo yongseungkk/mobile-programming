@@ -13,26 +13,18 @@ import 'package:cooking/features/recommendation/recommendation_controller.dart';
 import 'fixtures.dart';
 
 void main() {
-  test('calendar day expiration does not depend on hour', () {
-    final item = PantryIngredient(
-      id: 'a',
-      name: '양파',
-      quantity: '1개',
-      expiresOn: DateTime(2026, 11, 26),
-    );
-    expect(item.isExpired(DateTime(2026, 11, 26, 23, 59)), isFalse);
-    expect(item.isExpired(DateTime(2026, 11, 27)), isTrue);
+  // 유통기한 기능은 뺐다(2026-12-03). 예전에 저장된 expiresOn은 읽을 때 버린다.
+  test('old saved expiresOn is ignored and never sent', () {
+    final item = PantryIngredient.fromJson({
+      'id': 'a',
+      'name': '양파',
+      'quantity': '1개',
+      'expiresOn': '2026-02-30',
+    });
+    expect(item.name, '양파');
+    expect(item.toJson(), {'id': 'a', 'name': '양파', 'quantity': '1개'});
   });
-  test('invalid calendar date and duplicate ids fail', () {
-    expect(
-      () => PantryIngredient.fromJson({
-        'id': 'a',
-        'name': 'a',
-        'quantity': '1',
-        'expiresOn': '2026-02-30',
-      }),
-      throwsFormatException,
-    );
+  test('duplicate ids fail', () {
     final j = sampleContext(testDate).toJson();
     (j['ingredients'] as List).add((j['ingredients'] as List).first);
     expect(() => CookingContext.fromJson(j), throwsFormatException);
@@ -166,7 +158,7 @@ void main() {
     },
   );
   test(
-    'double taps issue one request, preserve note on retry, exclude expired',
+    'double taps issue one request, preserve note on retry, send every ingredient',
     () async {
       final service = ControlledService();
       final controller = RecommendationController(
@@ -174,12 +166,7 @@ void main() {
           () async => CookingContext(
             ingredients: [
               ...sampleContext(testDate).ingredients,
-              PantryIngredient(
-                id: 'old',
-                name: '우유',
-                quantity: '1개',
-                expiresOn: testDate.subtract(const Duration(days: 1)),
-              ),
+              const PantryIngredient(id: 'milk', name: '우유', quantity: '1개'),
             ],
             survey: const CookingSurvey(),
           ),
@@ -191,7 +178,7 @@ void main() {
       final pending = controller.recommend(note: '담백하게');
       await controller.recommend();
       expect(service.calls, 1);
-      expect(service.last!.ingredients.any((e) => e.id == 'old'), isFalse);
+      expect(service.last!.ingredients.any((e) => e.id == 'milk'), isTrue);
       service.completer.completeError(
         const RecommendationFailure(
           RecommendationFailureKind.network,

@@ -191,6 +191,9 @@ void main() {
       // 탭마다 스크롤 영역이 있으니 지금 보이는 식재료 탭 것을 쓴다.
       scrollable: find.byType(Scrollable).hitTestable().first,
     );
+    // 2026-12-07 디자인: 줄이 아래 탭에 반쯤 가려질 수 있어 완전히 보이게 한다.
+    await tester.ensureVisible(find.byKey(const ValueKey('default:후추')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('default:후추')));
     await settleWithRealAsync(tester);
     await tester.tap(find.text('메뉴 추천'));
