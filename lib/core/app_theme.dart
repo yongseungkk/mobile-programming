@@ -134,13 +134,13 @@ abstract final class AppTheme {
   );
 }
 
-/// FreshPlate 글자 로고.
+/// 앱 이름 글자 로고. 2026-12-07 FreshPlate → SolCook(솔쿡, 도원 결정).
 class CookingBrand extends StatelessWidget {
   const CookingBrand({super.key, this.size = 22});
   final double size;
   @override
   Widget build(BuildContext context) => Text(
-    'FreshPlate',
+    'SolCook',
     style: TextStyle(
       fontSize: size,
       fontWeight: FontWeight.w700,

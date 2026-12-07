@@ -9,7 +9,7 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get appTitle => 'FreshPlate';
+  String get appTitle => 'SolCook';
 
   @override
   String get settingsLanguage => '언어';

@@ -1,4 +1,4 @@
-// FreshPlate 디자인 적용 (2026-12-07, 용승 디자인 PDF).
+// FreshPlate 디자인 적용 (2026-12-07, 용승 디자인 PDF). 앱 이름은 SolCook(솔쿡)으로 바꿈(도원, 2026-12-07).
 // 넓은 화면(태블릿 가로)은 왼쪽 세로 메뉴, 좁은 화면은 아래 탭.
 import 'package:cooking/app.dart';
 import 'package:cooking/core/app_theme.dart';
@@ -83,9 +83,9 @@ void main() {
 
   test('앱 이름과 기본 색이 디자인과 같다', () {
     appLocale.value = const Locale('en');
-    expect(tr.appTitle, 'FreshPlate');
+    expect(tr.appTitle, 'SolCook');
     appLocale.value = const Locale('ko');
-    expect(tr.appTitle, 'FreshPlate');
+    expect(tr.appTitle, 'SolCook');
     expect(AppTheme.light.colorScheme.primary, const Color(0xFF3F8159));
     expect(AppTheme.light.scaffoldBackgroundColor, const Color(0xFFF6F6F6));
   });
@@ -99,7 +99,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('side-nav')),
-        matching: find.text('FreshPlate'),
+        matching: find.text('SolCook'),
       ),
       findsOneWidget,
     );
@@ -133,7 +133,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('auth-card')), findsOneWidget);
-    expect(find.text('FreshPlate'), findsOneWidget);
+    expect(find.text('SolCook'), findsOneWidget);
     expect(find.text(tr.authNoAccount), findsOneWidget);
     // 카드는 화면 가운데 근처에 있다.
     final card = tester.getRect(find.byKey(const Key('auth-card')));

@@ -1,6 +1,6 @@
 {
-    "name": "FreshPlate",
-    "short_name": "FreshPlate",
+    "name": "SolCook",
+    "short_name": "SolCook",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

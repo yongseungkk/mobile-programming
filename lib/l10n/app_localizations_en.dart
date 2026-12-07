@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'FreshPlate';
+  String get appTitle => 'SolCook';
 
   @override
   String get settingsLanguage => 'Language';

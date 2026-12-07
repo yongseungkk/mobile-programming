@@ -304,30 +304,51 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
             .toList(),
       ),
       const SizedBox(height: 12),
-      Row(
-        children: [
-          Expanded(
-            child: Text(
-              tr.recServingsQuestion,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-            ),
-          ),
-          IconButton(
-            tooltip: tr.recFewer,
-            onPressed: c.isBusy || c.servings <= 1
-                ? null
-                : () => c.setOptions(people: c.servings - 1),
-            icon: const Icon(Icons.remove_circle_outline),
-          ),
-          Text(tr.recServings(c.servings)),
-          IconButton(
-            tooltip: tr.recMore,
-            onPressed: c.isBusy || c.servings >= 6
-                ? null
-                : () => c.setOptions(people: c.servings + 1),
-            icon: const Icon(Icons.add_circle_outline),
-          ),
-        ],
+      // 화면 전체가 아니라 카드 안의 너비를 보고 질문과 조절 버튼을 배치한다.
+      LayoutBuilder(
+        builder: (context, constraints) {
+          final question = Text(
+            tr.recServingsQuestion,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+          );
+          final controls = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: tr.recFewer,
+                onPressed: c.isBusy || c.servings <= 1
+                    ? null
+                    : () => c.setOptions(people: c.servings - 1),
+                icon: const Icon(Icons.remove_circle_outline),
+              ),
+              Flexible(
+                child: Text(
+                  tr.recServings(c.servings),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              IconButton(
+                tooltip: tr.recMore,
+                onPressed: c.isBusy || c.servings >= 6
+                    ? null
+                    : () => c.setOptions(people: c.servings + 1),
+                icon: const Icon(Icons.add_circle_outline),
+              ),
+            ],
+          );
+          if (constraints.maxWidth < 320) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [question, const SizedBox(height: 8), controls],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: question),
+              controls,
+            ],
+          );
+        },
       ),
     ],
   );

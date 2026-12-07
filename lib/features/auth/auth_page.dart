@@ -371,20 +371,33 @@ class _AuthPageState extends State<AuthPage> {
                   ],
                   const SizedBox(height: 24),
                   if (_signup)
-                    // 가입: [취소] + [계정 만들기] (디자인 2쪽)
-                    Row(
-                      children: [
-                        Expanded(
-                          flex: 2,
-                          child: OutlinedButton(
-                            key: const Key('auth-mode'),
-                            onPressed: _busy ? null : _toggle,
-                            child: Text(tr.commonCancel),
-                          ),
-                        ),
-                        const SizedBox(width: 20),
-                        Expanded(flex: 4, child: _submitButton()),
-                      ],
+                    // 가입: [취소] + [계정 만들기] (디자인 2쪽). 좁은 휴대폰에서는 글자가
+                    // "Ca/nce/l"처럼 쪼개져서(2026-12-07 영어 확인) [계정 만들기] 위, [취소] 아래로 쌓는다.
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final cancel = OutlinedButton(
+                          key: const Key('auth-mode'),
+                          onPressed: _busy ? null : _toggle,
+                          child: Text(tr.commonCancel, maxLines: 1),
+                        );
+                        if (constraints.maxWidth < 360) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _submitButton(),
+                              const SizedBox(height: 10),
+                              cancel,
+                            ],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            Expanded(flex: 2, child: cancel),
+                            const SizedBox(width: 20),
+                            Expanded(flex: 4, child: _submitButton()),
+                          ],
+                        );
+                      },
                     )
                   else ...[
                     // 로그인: [로그인], 구분선, [아직 계정이 없나요?] + [회원가입] (디자인 1쪽)
@@ -392,26 +405,39 @@ class _AuthPageState extends State<AuthPage> {
                     const SizedBox(height: 40),
                     const Divider(height: 1),
                     const SizedBox(height: 22),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            tr.authNoAccount,
-                            style: const TextStyle(
-                              color: AppTheme.muted,
-                              fontSize: 14,
-                            ),
+                    // 좁은 휴대폰에서는 "No account yet?"가 3줄로 쪼개져서(2026-12-07 영어 확인)
+                    // 글을 위, [회원가입]을 아래 꽉 차게 둔다.
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final note = Text(
+                          tr.authNoAccount,
+                          style: const TextStyle(
+                            color: AppTheme.muted,
+                            fontSize: 14,
                           ),
-                        ),
-                        SizedBox(
-                          width: 185,
-                          child: OutlinedButton(
-                            key: const Key('auth-mode'),
-                            onPressed: _busy ? null : _toggle,
-                            child: Text(tr.authSignup),
-                          ),
-                        ),
-                      ],
+                        );
+                        final signup = OutlinedButton(
+                          key: const Key('auth-mode'),
+                          onPressed: _busy ? null : _toggle,
+                          child: Text(tr.authSignup, maxLines: 1),
+                        );
+                        if (constraints.maxWidth < 360) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              note,
+                              const SizedBox(height: 10),
+                              signup,
+                            ],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            Expanded(child: note),
+                            SizedBox(width: 185, child: signup),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ],

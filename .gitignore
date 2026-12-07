@@ -53,3 +53,12 @@ app.*.map.json
 /config/supabase-access-token.local.txt
 /tmp/
 /config/test-account.local.txt
+
+# 작업 기록·개발 도구·빌드 결과는 GitHub에 올리지 않는다 (2026-12-07 도원 결정).
+# 배포용 APK는 apk/SolCook.apk 하나만 올린다.
+/docs/
+/tools/
+/tool/
+/output/
+/supabase/rls-check-*.sql
+/supabase/.temp/

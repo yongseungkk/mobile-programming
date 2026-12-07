@@ -27,6 +27,7 @@ void main() {
     await tester.pumpAndSettle();
     final button = find.byKey(const Key('recommend-button'));
     await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
     await tester.tap(button);
     await tester.pump();
     expect(c.phase, RecommendationPhase.requesting);

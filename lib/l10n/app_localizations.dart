@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In ko, this message translates to:
-  /// **'FreshPlate'**
+  /// **'SolCook'**
   String get appTitle;
 
   /// No description provided for @settingsLanguage.

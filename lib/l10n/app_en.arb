@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "FreshPlate",
+  "appTitle": "SolCook",
   "settingsLanguage": "Language",
   "validateEmailRequired": "Please enter your email.",
   "validateEmailInvalid": "Please enter a valid email address.",

@@ -137,6 +137,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: RecommendationScreen(controller: c)));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('recommend-button')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('recommend-button')));
     await tester.pumpAndSettle();
     expect(c.recipes.map((e) => e.title), ['달걀볶음밥']);
