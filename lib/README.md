@@ -51,7 +51,7 @@
 ## features/meal_plan/ - Weekly meal plan
 - `meal_plan.dart` - Feature exports
 - `main_ingredients.dart` - Main ingredients to choose from
-- `meal_plan_controller.dart` - Days → main ingredients → choose dishes
+- `meal_plan_controller.dart` - Days -> main ingredients -> choose dishes
 - `meal_plan_models.dart` - Dish candidates and request data
 - `meal_plan_screen.dart` - This week screen
 - `meal_plan_service.dart` - Plan request (same server function)
@@ -99,7 +99,7 @@
 - `supabase_user_data_remote.dart` - Saves to the Supabase table (user_app_data)
 
 ## integration/ - Connecting team features
-- `team_context_mapper.dart` - Ingredients + survey → recommendation input
+- `team_context_mapper.dart` - Ingredients + survey -> recommendation input
 - `team_recommendation_tab.dart` - Meal ideas tab (Today / This week)
 - `fridge_adder.dart` - Adds bought items to the Ingredients tab
 
@@ -113,67 +113,67 @@
 # lib/ - 앱 코드 (Flutter)
 
 - `main.dart` - 앱 시작점. 저장된 언어를 불러오고 앱을 띄운다
-- `app.dart` - MaterialApp 설정(테마·번역)
+- `app.dart` - MaterialApp 설정(테마, 번역)
 - `recommendation_demo_page.dart` - 추천 기능만 따로 보는 데모 화면(발표용)
 
 ## core/ - 공통
-- `app_config.dart` - Supabase 주소·공개 키 설정
-- `app_theme.dart` - 색·글자·카드 디자인, 화면 폭에 따른 1단/2단 기준
+- `app_config.dart` - Supabase 주소, 공개 키 설정
+- `app_theme.dart` - 색, 글자, 카드 디자인, 화면 폭에 따른 1단/2단 기준
 - `failures.dart` - 오류 종류와 사용자 안내 문구
 - `text_limits.dart` - 글자 수 세기(서버와 같은 방식)
-- `validators.dart` - 아이디·비밀번호·닉네임 입력 검사
+- `validators.dart` - 아이디, 비밀번호, 닉네임 입력 검사
 
 ## demo/
-- `context_editor_screen.dart` - 데모용 재료·설문 입력 화면
+- `context_editor_screen.dart` - 데모용 재료, 설문 입력 화면
 
-## features/auth/ - 로그인·가입
+## features/auth/ - 로그인, 가입
 - `auth_gate.dart` - 로그인 여부에 따라 로그인 화면/홈으로 보냄, 첫 로그인 설문
-- `auth_page.dart` - 로그인·회원가입 화면
+- `auth_page.dart` - 로그인, 회원가입 화면
 - `auth_repository.dart` - 로그인 기능의 약속(인터페이스)
 - `login_id.dart` - 아이디 형식 처리
-- `supabase_auth_repository.dart` - Supabase로 로그인·가입·토큰 갱신
+- `supabase_auth_repository.dart` - Supabase로 로그인, 가입, 토큰 갱신
 
 ## features/home/
 - `home_shell.dart` - 로그인 뒤 홈. 넓으면 왼쪽 메뉴, 좁으면 아래 탭
 
 ## features/ingredients/ - 식재료(냉장고)
 - `ingredient.dart` - 식재료 데이터와 기본 양념 목록
-- `ingredient_category.dart` - 식재료 분류(양념·채소·고기 등)
-- `ingredient_controller.dart` - 추가·체크·이름 바꾸기·삭제 처리
+- `ingredient_category.dart` - 식재료 분류(양념, 채소, 고기 등)
+- `ingredient_controller.dart` - 추가, 체크, 이름 바꾸기, 삭제 처리
 - `ingredient_page.dart` - 식재료 화면
 - `ingredient_repository.dart` - 식재료 저장(기기)
 
 ## features/recommendation/ - AI 메뉴 추천
 - `recommendation.dart` - 추천 기능 묶음(가져다 쓰는 입구)
-- `recommendation_controller.dart` - 추천 요청·결과·다시 시도 상태
+- `recommendation_controller.dart` - 추천 요청, 결과, 다시 시도 상태
 - `data/allergen_terms.dart` - 알레르기 성분이 든 흔한 식품 목록
-- `data/context_repository.dart` - 재료·설문을 추천 입력으로 읽어 오기
+- `data/context_repository.dart` - 재료, 설문을 추천 입력으로 읽어 오기
 - `data/demo_recommendation_service.dart` - 발표용 예시 추천(실제 추천 실패 때 쓰지 않음)
 - `data/price_table.dart` - 재료 가격표
 - `data/recommendation_endpoint.dart` - 추천 서버 주소 만들기
 - `data/recommendation_history.dart` - 최근 추천 메뉴 기록(반복 방지)
 - `data/recommendation_service.dart` - 추천 서버(Supabase 함수) 호출
-- `models/cooking_context.dart` - 추천 요청 데이터(재료·설문)
+- `models/cooking_context.dart` - 추천 요청 데이터(재료, 설문)
 - `models/recipe.dart` - 레시피 데이터
-- `models/recipe_cost.dart` - 재료비·남는 재료 계산
+- `models/recipe_cost.dart` - 재료비, 남는 재료 계산
 - `ui/cooldown_retry_button.dart` - 호출 한도(429) 때 기다렸다 다시 시도 버튼
-- `ui/recipe_detail_screen.dart` - 레시피 상세(재료·조리 순서)
+- `ui/recipe_detail_screen.dart` - 레시피 상세(재료, 조리 순서)
 - `ui/recommendation_screen.dart` - 오늘의 메뉴 추천 화면
 
 ## features/meal_plan/ - 일주일 식단
 - `meal_plan.dart` - 식단 기능 묶음
 - `main_ingredients.dart` - 고를 수 있는 메인 재료 목록
-- `meal_plan_controller.dart` - 며칠·메인 재료·요리 고르기 흐름
+- `meal_plan_controller.dart` - 며칠, 메인 재료, 요리 고르기 흐름
 - `meal_plan_models.dart` - 식단 요리 후보와 요청 데이터
 - `meal_plan_screen.dart` - 이번 주 식단 화면
 - `meal_plan_service.dart` - 식단 요청(추천과 같은 서버 함수)
-- `saved_meal_plan.dart` - 고른 식단·장보기 상태 저장
+- `saved_meal_plan.dart` - 고른 식단, 장보기 상태 저장
 - `shopping.dart` - 장보기 목록
 
 ## features/cooked/ - 만든 요리 기록
 - `cooked.dart` - 기능 묶음
 - `cooked_dish.dart` - 만든 요리 데이터
-- `cooked_dish_controller.dart` - 기록 불러오기·추가·검색
+- `cooked_dish_controller.dart` - 기록 불러오기, 추가, 검색
 - `cooked_dish_repository.dart` - 기록 저장(기기 + 서버 연동)
 - `cooked_dishes_page.dart` - 내가 만든 요리 목록 화면
 - `cooked_share.dart` - 만든 요리를 커뮤니티에 공유
@@ -181,22 +181,22 @@
 ## features/community/ - 커뮤니티
 - `community_page.dart` - 글 목록(넓으면 표, 좁으면 목록)
 - `post.dart` - 게시글 데이터
-- `post_detail_page.dart` - 글 상세·댓글·좋아요·저장
-- `post_editor_page.dart` - 글쓰기·수정
+- `post_detail_page.dart` - 글 상세, 댓글, 좋아요, 저장
+- `post_editor_page.dart` - 글쓰기, 수정
 - `post_photo.dart` - 글 사진 고르기
 - `post_repository.dart` - 게시글 기능의 약속(인터페이스)
 - `saved_posts_page.dart` - 저장한(즐겨찾기) 글 목록
-- `supabase_post_repository.dart` - Supabase로 글·댓글·좋아요·사진 저장
+- `supabase_post_repository.dart` - Supabase로 글, 댓글, 좋아요, 사진 저장
 
 ## features/my_page/ - 마이페이지
 - `my_page.dart` - 기능 묶음
-- `my_page_screen.dart` - 마이페이지(계정·취향·기록 수)
+- `my_page_screen.dart` - 마이페이지(계정, 취향, 기록 수)
 - `my_page_controller.dart` - 마이페이지 상태
-- `my_page_data.dart` - 프로필·설문 데이터
+- `my_page_data.dart` - 프로필, 설문 데이터
 - `my_page_repository.dart` - 기기 저장
 - `my_page_file_storage.dart` / `my_page_file_storage_stub.dart` - 프로필 사진 파일 저장(웹은 대체 코드)
 - `my_page_widgets.dart` - 마이페이지 공통 위젯
-- `food_survey_screen.dart` - 음식 취향·알레르기 설문
+- `food_survey_screen.dart` - 음식 취향, 알레르기 설문
 - `profile_edit_screen.dart` - 프로필 수정
 - `profile_photo.dart` - 프로필 사진 고르기
 
@@ -211,11 +211,11 @@
 - `supabase_user_data_remote.dart` - Supabase 표(user_app_data)에 저장
 
 ## integration/ - 팀원 기능 연결
-- `team_context_mapper.dart` - 식재료 + 설문 → 추천 입력으로 변환
+- `team_context_mapper.dart` - 식재료 + 설문 -> 추천 입력으로 변환
 - `team_recommendation_tab.dart` - 추천 탭(오늘 / 이번 주)
 - `fridge_adder.dart` - 장 본 재료를 식재료 탭에 넣기
 
-## l10n/ - 한국어·영어
-- `app_ko.arb` / `app_en.arb` - 화면 문구 원본(한국어·영어)
+## l10n/ - 한국어, 영어
+- `app_ko.arb` / `app_en.arb` - 화면 문구 원본(한국어, 영어)
 - `app_localizations*.dart` - 위 문구로 자동 생성된 코드
 - `l10n.dart` - 지원 언어와 기본 언어(영어)
