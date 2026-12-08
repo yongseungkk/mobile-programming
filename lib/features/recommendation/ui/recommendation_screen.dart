@@ -51,81 +51,84 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: c,
-    builder: (context, _) {
-      final wide = AppTheme.isWide(context);
-      final Widget body;
-      if (c.phase == RecommendationPhase.loadingContext) {
-        body = const Padding(
-          padding: EdgeInsets.all(40),
-          child: Center(child: CircularProgressIndicator()),
-        );
-      } else if (c.contextError != null) {
-        body = _message(
-          Icons.storage_outlined,
-          tr.recCheckSaved,
-          c.contextError!,
-          action: OutlinedButton(
-            onPressed: c.loadContext,
-            child: Text(tr.commonReload),
-          ),
-        );
-      } else if (wide) {
-        body = Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(flex: 33, child: _requestPanel()),
-            const SizedBox(width: 34),
-            Expanded(
-              flex: 77,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: _result(wide: true),
-              ),
+    builder: (context, _) => LayoutBuilder(
+      builder: (context, box) {
+        final wide = AppTheme.isWide(context);
+        final twoCols = AppTheme.twoColumns(box);
+        final Widget body;
+        if (c.phase == RecommendationPhase.loadingContext) {
+          body = const Padding(
+            padding: EdgeInsets.all(40),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        } else if (c.contextError != null) {
+          body = _message(
+            Icons.storage_outlined,
+            tr.recCheckSaved,
+            c.contextError!,
+            action: OutlinedButton(
+              onPressed: c.loadContext,
+              child: Text(tr.commonReload),
             ),
-          ],
-        );
-      } else {
-        body = Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _requestPanel(),
-            const SizedBox(height: 24),
-            ..._result(wide: false),
-          ],
-        );
-      }
-      return Scaffold(
-        body: SafeArea(
-          child: ListView(
-            key: const Key('recommendation-scroll'),
-            padding: EdgeInsets.fromLTRB(
-              wide ? 36 : 16,
-              wide ? 20 : 12,
-              wide ? 36 : 16,
-              32,
-            ),
+          );
+        } else if (twoCols) {
+          body = Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (c.service.isDemo) ...[
-                _demoBanner(),
-                const SizedBox(height: 12),
-              ],
-              PageHeader(
-                title: tr.recTitle,
-                subtitle: tr.recHeroBody,
-                trailing: widget.onEditContext == null
-                    ? null
-                    : IconButton(
-                        tooltip: tr.recManageContext,
-                        onPressed: c.isBusy ? null : edit,
-                        icon: const Icon(Icons.tune_rounded),
-                      ),
+              Expanded(flex: 33, child: _requestPanel()),
+              const SizedBox(width: 34),
+              Expanded(
+                flex: 77,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: _result(wide: true),
+                ),
               ),
-              body,
             ],
+          );
+        } else {
+          body = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _requestPanel(),
+              const SizedBox(height: 24),
+              ..._result(wide: false),
+            ],
+          );
+        }
+        return Scaffold(
+          body: SafeArea(
+            child: ListView(
+              key: const Key('recommendation-scroll'),
+              padding: EdgeInsets.fromLTRB(
+                wide ? 36 : 16,
+                wide ? 20 : 12,
+                wide ? 36 : 16,
+                32,
+              ),
+              children: [
+                if (c.service.isDemo) ...[
+                  _demoBanner(),
+                  const SizedBox(height: 12),
+                ],
+                PageHeader(
+                  title: tr.recTitle,
+                  subtitle: tr.recHeroBody,
+                  trailing: widget.onEditContext == null
+                      ? null
+                      : IconButton(
+                          tooltip: tr.recManageContext,
+                          onPressed: c.isBusy ? null : edit,
+                          icon: const Icon(Icons.tune_rounded),
+                        ),
+                ),
+                body,
+              ],
+            ),
           ),
-        ),
-      );
-    },
+        );
+      },
+    ),
   );
 
   Widget _demoBanner() => Container(

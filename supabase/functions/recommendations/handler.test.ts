@@ -117,7 +117,7 @@ test('success calls OpenRouter with the secret key and returns recipes', async (
   assert.equal(ai.url, 'https://openrouter.ai/api/v1/chat/completions');
   assert.equal(new Headers(ai.init.headers).get('authorization'), 'Bearer sk-or-v1-secret');
   const sent = JSON.parse(String(ai.init.body));
-  assert.equal(sent.model, 'nvidia/nemotron-3.5-super-vl:free');
+  assert.equal(sent.model, 'nvidia/nemotron-3.5-super-vl');
   assert.equal(sent.max_tokens, 8000);
   assert.ok(ai.init.signal instanceof AbortSignal);
   for (const line of logs) {
@@ -140,6 +140,32 @@ test('OpenRouter errors map like the python server', async () => {
   const inc = await run(post(body()), fakeFetch({ aiBody: { choices: [{ finish_reason: 'length', message: { content: '' } }] } }));
   assert.equal(inc.res.status, 502);
   assert.deepEqual(inc.json, { error: 'incomplete_ai_response' });
+});
+
+test('paid model hits its limit (402/403/429) -> same request goes to the free model once (2026-12-08)', async () => {
+  for (const status of [402, 403, 429]) {
+    const f = fakeFetch({ aiStatuses: [status, 200], aiBodies: [{ error: { message: 'limit' } }] });
+    const r = await run(post(body()), f);
+    assert.equal(r.res.status, 200, String(status));
+    const ai = r.calls.filter((c) => !c.url.endsWith('/auth/v1/user'));
+    assert.equal(ai.length, 2);
+    assert.equal(JSON.parse(String(ai[0].init.body)).model, 'nvidia/nemotron-3.5-super-vl');
+    assert.equal(JSON.parse(String(ai[1].init.body)).model, 'nvidia/nemotron-3.5-super-vl:free');
+    assert.ok(r.logs.some((m) => m.includes('fallback')));
+  }
+});
+
+test('free fallback failing returns its own error; other paid errors do not fall back', async () => {
+  const both = await run(post(body()), fakeFetch({ aiStatuses: [402, 429], aiBodies: [{ error: {} }, { error: {} }] }));
+  assert.equal(both.res.status, 429);
+  const server = fakeFetch({ ai: 500, aiBody: { error: { message: 'down' } } });
+  const r = await run(post(body()), server);
+  assert.equal(r.res.status, 502);
+  assert.equal(server.calls.filter((c) => !c.url.endsWith('/auth/v1/user')).length, 1);
+  const free = fakeFetch({ ai: 429, aiBody: { error: {} } });
+  const f = await run(post(body()), free, { ...ENV, OPENROUTER_MODEL: 'nvidia/nemotron-3.5-super-vl:free' });
+  assert.equal(f.res.status, 429);
+  assert.equal(free.calls.filter((c) => !c.url.endsWith('/auth/v1/user')).length, 1);
 });
 
 test('bad bodies are rejected before calling OpenRouter', async () => {
@@ -185,7 +211,7 @@ test('short meal plan keeps the first answer when the second ask fails', async (
   const f = fakeFetch({ aiBodies: [planEnvelope([planDish('d1', '제육볶음', '돼지고기')])], aiStatuses: [200, 429] });
   const { res, json, calls } = await run(post(planBody()), f);
   assert.equal(res.status, 200);
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 4); // 둘째 묻기의 429는 무료판으로 한 번 더(2026-12-08), 그래도 실패하면 첫 답
   assert.deepEqual(json.dishes.map((d: any) => d.title), ['제육볶음']);
 });
 

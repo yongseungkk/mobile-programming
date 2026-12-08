@@ -142,13 +142,20 @@ class _CommunityPageState extends State<CommunityPage> {
               if (shown.isNotEmpty)
                 Card(
                   clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (wide) _tableHeader(),
-                      for (final post in shown)
-                        wide ? _tableRow(post) : _compactRow(post),
-                    ],
+                  // 표는 목록이 실제로 받은 폭이 넉넉할 때만. 좁으면(TB301FU 가로 등) 제목이 잘리고
+                  // 댓글 수와 작성자가 붙어 보여 한 줄짜리 목록으로 바꾼다 (2026-12-08).
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final table = box.maxWidth >= 800;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (table) _tableHeader(),
+                          for (final post in shown)
+                            table ? _tableRow(post) : _compactRow(post),
+                        ],
+                      );
+                    },
                   ),
                 )
               else if (_mineOnly && !_loading && _error == null)

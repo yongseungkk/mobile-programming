@@ -4,7 +4,10 @@
 export const TEMPERATURE = 0.7;
 export const MAX_AVOID_TITLES = 20;
 export const MAX_PACK_SIZES = 150;
-export const DEFAULT_MODEL = 'nvidia/nemotron-3.5-super-vl:free';
+// 2026-12-08: 교수님 키(하루 한도가 걸려 있음)로 유료판을 먼저 쓰고, 한도(402·403·429)에 걸리면
+// 같은 모델의 무료판으로 넘어간다(handler.ts). 안내문은 같은 모델이라 그대로 맞는다.
+export const DEFAULT_MODEL = 'nvidia/nemotron-3.5-super-vl';
+export const DEFAULT_FALLBACK_MODEL = 'nvidia/nemotron-3.5-super-vl:free';
 export const DEFAULT_MAX_TOKENS = 8000;
 export const MAX_PLAN_DISHES = 10;
 
@@ -46,7 +49,10 @@ export type RecRequest = {
   mealsPerWeek?: number;
   dishCount?: number;
 };
-export type ModelConfig = { model: string; jsonMode: 'schema' | 'object'; reasoningOff: boolean; maxTokens: number };
+export type ModelConfig = {
+  model: string; fallbackModel: string | null;
+  jsonMode: 'schema' | 'object'; reasoningOff: boolean; maxTokens: number;
+};
 
 class Invalid extends Error {}
 
@@ -438,8 +444,11 @@ export function modelConfig(env: Record<string, string | undefined>): ModelConfi
   const maxTokens = /^-?\d+$/.test(rawTokens)
     ? Math.min(Math.max(parseInt(rawTokens, 10), 1000), 16000)
     : DEFAULT_MAX_TOKENS;
+  const model = (env.OPENROUTER_MODEL ?? '').trim() || DEFAULT_MODEL;
+  const fallback = (env.OPENROUTER_FALLBACK_MODEL ?? '').trim() || DEFAULT_FALLBACK_MODEL;
   return {
-    model: (env.OPENROUTER_MODEL ?? '').trim() || DEFAULT_MODEL,
+    model,
+    fallbackModel: fallback === model ? null : fallback,
     jsonMode: (env.OPENROUTER_JSON_MODE ?? '').trim().toLowerCase() === 'object' ? 'object' : 'schema',
     reasoningOff: (env.OPENROUTER_REASONING ?? 'off').trim().toLowerCase() === 'off',
     maxTokens,

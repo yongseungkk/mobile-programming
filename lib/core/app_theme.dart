@@ -17,6 +17,11 @@ abstract final class AppTheme {
   static bool isWide(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= wideWidth;
 
+  /// 2단(왼쪽·오른쪽 칸)은 기기 화면 폭이 아니라 그 화면이 실제로 받은 폭(LayoutBuilder)으로 정한다.
+  /// 왼쪽 메뉴를 빼면 남는 폭이 좁은 태블릿(TB301FU 가로 853 → 662)에서 칸이 쪼개지던 것 (2026-12-08).
+  /// 회전·분할 화면·다른 기기에서도 받은 폭에 맞춰 자동으로 1단/2단이 바뀐다.
+  static bool twoColumns(BoxConstraints box) => box.maxWidth >= wideWidth;
+
   static final _shape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(radius),
   );

@@ -38,6 +38,9 @@ const _sizes = {
   // 데모 태블릿 Lenovo Tab M8(1280×800 화면)을 앱이 쓰는 크기로 셈한 값(약 1.33배)
   'Tab M8 가로': Size(960, 600),
   'Tab M8 세로': Size(600, 960),
+  // 실제 데모 태블릿 Lenovo TB301FU(800×1280, 240dpi = 1.5배)에서 상태바·내비게이션 바를 뺀 앱 크기 (2026-12-08 adb 확인)
+  'TB301FU 가로': Size(853, 488),
+  'TB301FU 세로': Size(533, 797),
 };
 
 void main() {
@@ -92,6 +95,10 @@ void main() {
 
       await openTab(tester, tr.navRecommend);
       expect(tester.takeException(), isNull, reason: 'Meal ideas');
+      // 2026-12-08 실기기(TB301FU 853×488): 메뉴를 뺀 실제 폭이 좁은데도 2단으로 나눠
+      // "Ser/ves/1"이 세 줄로 쪼개지고 버튼 글자가 잘림 → 화면이 실제로 받은 폭으로 1단/2단을 정한다.
+      expect(tester.getSize(find.text(tr.recServings(1))).height, lessThan(30), reason: 'Serves 1 한 줄');
+      expect(tester.getSize(find.byKey(const Key('recommend-button'))).width, greaterThanOrEqualTo(200), reason: '추천 버튼 폭');
       // 카드가 좁아져도 인원수 버튼을 누르고 값을 읽을 수 있어야 한다.
       await tester.ensureVisible(find.byTooltip(tr.recMore));
       await tester.pumpAndSettle();
@@ -114,6 +121,9 @@ void main() {
 
       await openTab(tester, tr.navCommunity);
       expect(tester.takeException(), isNull, reason: 'Community');
+      // 표(제목·작성자·날짜·좋아요)는 목록이 실제로 받은 폭이 넉넉할 때만. TB301FU 가로에서 제목이 잘리고
+      // 댓글 수와 작성자가 "1이경환"처럼 붙어 보였음 (2026-12-08) → 좁으면 한 줄짜리 목록.
+      expect(find.text(tr.communityColAuthor), entry.value.width >= 1280 ? findsOneWidget : findsNothing, reason: '표/목록');
 
       await openTab(tester, tr.navMyPage);
       expect(tester.takeException(), isNull, reason: 'My page');

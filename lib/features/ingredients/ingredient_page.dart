@@ -365,61 +365,70 @@ class _IngredientPageState extends State<IngredientPage> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: controller,
-    builder: (context, _) {
-      final visible = controller.items
-          .where((e) => !_selectedOnly || e.selected)
-          .toList();
-      final enabled = controller.ready && !controller.busy;
-      final wide = AppTheme.isWide(context);
-      return Scaffold(
-        body: SafeArea(
-          child: !controller.ready
-              ? Center(
-                  child: controller.busy
-                      ? const CircularProgressIndicator()
-                      : Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(controller.error ?? tr.ingPreparing),
-                              const SizedBox(height: 16),
-                              FilledButton(
-                                onPressed: controller.initialize,
-                                child: Text(tr.commonRetry),
-                              ),
-                            ],
+    builder: (context, _) => LayoutBuilder(
+      builder: (context, box) {
+        final visible = controller.items
+            .where((e) => !_selectedOnly || e.selected)
+            .toList();
+        final enabled = controller.ready && !controller.busy;
+        final wide = AppTheme.isWide(context);
+        final twoCols = AppTheme.twoColumns(box);
+        return Scaffold(
+          body: SafeArea(
+            child: !controller.ready
+                ? Center(
+                    child: controller.busy
+                        ? const CircularProgressIndicator()
+                        : Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(controller.error ?? tr.ingPreparing),
+                                const SizedBox(height: 16),
+                                FilledButton(
+                                  onPressed: controller.initialize,
+                                  child: Text(tr.commonRetry),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                )
-              : ListView(
-                  padding: EdgeInsets.fromLTRB(
-                    wide ? 36 : 16,
-                    wide ? 28 : 16,
-                    wide ? 36 : 16,
-                    32,
-                  ),
-                  children: [
-                    PageHeader(title: tr.ingTitle, subtitle: tr.ingHeading),
-                    if (wide)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            flex: 74,
-                            child: _listColumn(visible, enabled),
-                          ),
-                          const SizedBox(width: 34),
-                          Expanded(flex: 35, child: _selectedPanel()),
+                  )
+                : ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      wide ? 36 : 16,
+                      wide ? 28 : 16,
+                      wide ? 36 : 16,
+                      32,
+                    ),
+                    children: [
+                      PageHeader(title: tr.ingTitle, subtitle: tr.ingHeading),
+                      if (twoCols)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 74,
+                              child: _listColumn(visible, enabled),
+                            ),
+                            const SizedBox(width: 34),
+                            Expanded(flex: 35, child: _selectedPanel()),
+                          ],
+                        )
+                      else ...[
+                        _listColumn(visible, enabled),
+                        // 옆 메뉴가 있는 태블릿인데 폭이 모자라 1단이면, 고른 재료·레시피 받기 칸을 아래에 둔다 (2026-12-08).
+                        if (wide) ...[
+                          const SizedBox(height: 24),
+                          _selectedPanel(),
                         ],
-                      )
-                    else
-                      _listColumn(visible, enabled),
-                  ],
-                ),
-        ),
-      );
-    },
+                      ],
+                    ],
+                  ),
+          ),
+        );
+      },
+    ),
   );
 }
 

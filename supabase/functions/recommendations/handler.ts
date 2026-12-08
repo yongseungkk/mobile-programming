@@ -117,6 +117,28 @@ async function askAi(
   }
 }
 
+// 유료 모델이 한도(402 크레딧·키 한도, 403 키 한도, 429 너무 많음)에 걸리면 같은 요청을
+// 무료 모델로 한 번 더 보낸다 (2026-12-08). 다른 오류는 그대로 알린다.
+const FALLBACK_STATUSES = [402, 403, 429];
+
+async function askWithFallback(
+  deps: Deps,
+  payload: Record<string, unknown>,
+  fallbackModel: string | null,
+  key: string,
+  timeoutMs = AI_TIMEOUT_MS,
+): Promise<unknown> {
+  const started = Date.now();
+  try {
+    return await askAi(deps, payload, key, timeoutMs);
+  } catch (error) {
+    if (!fallbackModel || !(error instanceof ApiError) || !FALLBACK_STATUSES.includes(error.status)) throw error;
+    deps.log?.(`paid model limit (${error.status}); fallback to ${fallbackModel}`);
+    const left = Math.max(1000, timeoutMs - (Date.now() - started));
+    return await askAi(deps, { ...payload, model: fallbackModel }, key, left);
+  }
+}
+
 export function createHandler(deps: Deps): (req: Request) => Promise<Response> {
   return async (req) => {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -130,14 +152,15 @@ export function createHandler(deps: Deps): (req: Request) => Promise<Response> {
       if (!key) throw new ApiError(503, 'server_not_configured');
       const request = validateRequest(await readJson(req));
       const log = (m: string) => deps.log?.(m);
-      const payload = buildPayload(request, modelConfig(deps.env));
+      const cfg = modelConfig(deps.env);
+      const payload = buildPayload(request, cfg);
       const started = Date.now();
-      const result: any = parseAnswer(await askAi(deps, payload, key), request, log);
+      const result: any = parseAnswer(await askWithFallback(deps, payload, cfg.fallbackModel, key), request, log);
       // 식단 요리가 모자라면(AI가 1개만 주는 경우, #18) 한 번 더 묻고 합친다. 실패하면 첫 답 그대로.
       if (planIsShort(result, request) && Date.now() - started < PLAN_RETRY_WITHIN_MS) {
         try {
           const left = planRetryTimeoutMs(Date.now() - started);
-          const more: any = parseAnswer(await askAi(deps, payload, key, left), request, log);
+          const more: any = parseAnswer(await askWithFallback(deps, payload, cfg.fallbackModel, key, left), request, log);
           result.dishes = mergePlanDishes(result.dishes, more.dishes, request.dishCount ?? result.dishes.length);
         } catch {
           log('meal plan retry failed; keeping the first answer');

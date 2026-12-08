@@ -189,535 +189,550 @@ class _FoodSurveyScreenState extends State<FoodSurveyScreen> {
       color: MyPageColors.muted,
     );
 
-    return MyPageEditor(
-      title: tr.surveyTitle,
-      saveLabel: tr.surveySave,
-      saving: _saving,
-      error: _error,
-      onSave: _save,
-      canLeave: !widget.mandatory,
-      body: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: MyPageColors.peach,
-                borderRadius: BorderRadius.circular(19),
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(17),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.soup_kitchen_outlined,
-                      color: MyPageColors.accent,
-                    ),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        widget.mandatory
-                            ? tr.surveyRequiredIntro
-                            : tr.surveyIntro,
-                        style: supportingStyle,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            // 2026-12-07 디자인: 넓으면 왼쪽(건강·알레르기, 기본 정보)·오른쪽(예산·요리 실력, 선호 음식) 두 칸.
-            if (AppTheme.isWide(context))
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return LayoutBuilder(
+      builder: (context, box) {
+        final twoCols = AppTheme.twoColumns(box);
+        return MyPageEditor(
+          title: tr.surveyTitle,
+          saveLabel: tr.surveySave,
+          saving: _saving,
+          error: _error,
+          onSave: _save,
+          canLeave: !widget.mandatory,
+          body: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: MyPageColors.peach,
+                    borderRadius: BorderRadius.circular(19),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(17),
+                    child: Row(
                       children: [
-                        MyPagePanel(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              MyPageSectionTitle(tr.surveyHealthSection),
-                              const SizedBox(height: 4),
-                              Text(tr.surveyGoalsHelp, style: supportingStyle),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 7,
-                                runSpacing: 3,
-                                children: [
-                                  for (final goal in DietaryGoal.values)
-                                    FilterChip(
-                                      label: Text(trValue(goal.label)),
-                                      selected: _goals.contains(goal),
-                                      onSelected: _saving
-                                          ? null
-                                          : (selected) => setState(() {
-                                              if (selected) {
-                                                _goals.add(goal);
-                                              } else {
-                                                _goals.remove(goal);
-                                              }
-                                            }),
-                                    ),
-                                ],
-                              ),
-                              const SizedBox(height: 14),
-                              TextFormField(
-                                controller: _allergens,
-                                enabled: !_saving,
-                                maxLength: 100,
-                                decoration: InputDecoration(
-                                  labelText: tr.surveyAllergens,
-                                  hintText: tr.surveyAllergensHint,
-                                  helperText: tr.surveyListHelper,
-                                  helperMaxLines: 2,
-                                ),
-                              ),
-                              const SizedBox(height: 11),
-                              TextFormField(
-                                controller: _foodsToAvoid,
-                                enabled: !_saving,
-                                maxLength: 100,
-                                decoration: InputDecoration(
-                                  labelText: tr.surveyAvoid,
-                                  hintText: tr.surveyAvoidHint,
-                                ),
-                              ),
-                              const SizedBox(height: 11),
-                              TextFormField(
-                                controller: _healthNote,
-                                enabled: !_saving,
-                                minLines: 2,
-                                maxLines: 3,
-                                maxLength: 140,
-                                decoration: InputDecoration(
-                                  labelText: tr.surveyHealthNote,
-                                  hintText: tr.surveyHealthNoteHint,
-                                  helperText: tr.surveyHealthNoteHelper,
-                                  helperMaxLines: 2,
-                                ),
-                              ),
-                            ],
-                          ),
+                        Icon(
+                          Icons.soup_kitchen_outlined,
+                          color: MyPageColors.accent,
                         ),
-                        const SizedBox(height: 14),
-                        MyPagePanel(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              MyPageSectionTitle(tr.surveyBasics),
-                              const SizedBox(height: 14),
-                              TextFormField(
-                                key: _ageFieldKey,
-                                controller: _age,
-                                enabled: !_saving,
-                                keyboardType: TextInputType.number,
-                                textInputAction: TextInputAction.done,
-                                autovalidateMode:
-                                    AutovalidateMode.onUserInteraction,
-                                decoration: InputDecoration(
-                                  labelText: tr.surveyAge,
-                                  hintText: tr.surveyAgeHint,
-                                  suffixText: tr.surveyAgeSuffix,
-                                ),
-                                validator: _validateAge,
-                              ),
-                              const SizedBox(height: 14),
-                              Text(tr.surveyGender, style: supportingStyle),
-                              const SizedBox(height: 4),
-                              Wrap(
-                                spacing: 7,
-                                children: [
-                                  for (final gender in SurveyGender.values)
-                                    ChoiceChip(
-                                      label: Text(trValue(gender.label)),
-                                      selected: _gender == gender,
-                                      onSelected: _saving
-                                          ? null
-                                          : (selected) => setState(
-                                              () => _gender = selected
-                                                  ? gender
-                                                  : null,
-                                            ),
-                                    ),
-                                ],
-                              ),
-                              // 집에서 해 먹는 끼니 (2026-12-02, 일주일 식단에서 끼니 수 계산)
-                              const SizedBox(height: 14),
-                              Text(tr.surveyHomeMeals, style: supportingStyle),
-                              const SizedBox(height: 4),
-                              Wrap(
-                                spacing: 7,
-                                children: [
-                                  for (final meal in HomeMeal.values)
-                                    FilterChip(
-                                      label: Text(trValue(meal.label)),
-                                      selected: _homeMeals.contains(meal),
-                                      onSelected: _saving
-                                          ? null
-                                          : (selected) => setState(() {
-                                              if (selected) {
-                                                _homeMeals.add(meal);
-                                              } else {
-                                                _homeMeals.remove(meal);
-                                              }
-                                            }),
-                                    ),
-                                ],
-                              ),
-                            ],
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            widget.mandatory
+                                ? tr.surveyRequiredIntro
+                                : tr.surveyIntro,
+                            style: supportingStyle,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 24),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        MyPagePanel(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              MyPageSectionTitle(tr.surveyBudgetSection),
-                              const SizedBox(height: 14),
-                              TextFormField(
-                                key: _budgetFieldKey,
-                                controller: _budget,
-                                enabled: !_saving,
-                                keyboardType: TextInputType.number,
-                                autovalidateMode:
-                                    AutovalidateMode.onUserInteraction,
-                                decoration: InputDecoration(
-                                  labelText: tr.surveyBudget,
-                                  hintText: tr.surveyBudgetHint,
-                                  suffixText: tr.surveyBudgetSuffix,
-                                  helperText: tr.surveyBudgetHelper,
-                                  helperMaxLines: 2,
-                                ),
-                                validator: _validateBudget,
-                              ),
-                              const SizedBox(height: 14),
-                              _ScoreField(
-                                key: const ValueKey('cooking-skill'),
-                                label: tr.surveySkill,
-                                description: tr.surveySkillDesc,
-                                value: _cookingSkill,
-                                onChanged: _saving
-                                    ? null
-                                    : (value) =>
-                                          setState(() => _cookingSkill = value),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        MyPagePanel(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              MyPageSectionTitle(tr.surveyCuisines),
-                              const SizedBox(height: 4),
-                              Text(
-                                tr.surveyMultiSelect,
-                                style: supportingStyle,
-                              ),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 7,
-                                runSpacing: 3,
+                ),
+                const SizedBox(height: 14),
+                // 2026-12-07 디자인: 넓으면 왼쪽(건강·알레르기, 기본 정보)·오른쪽(예산·요리 실력, 선호 음식) 두 칸.
+                if (twoCols)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            MyPagePanel(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  for (final cuisine in Cuisine.values)
-                                    FilterChip(
-                                      label: Text(trValue(cuisine.label)),
-                                      selected: _cuisines.contains(cuisine),
-                                      onSelected: _saving
-                                          ? null
-                                          : (selected) => setState(() {
-                                              if (selected) {
-                                                _cuisines.add(cuisine);
-                                              } else {
-                                                _cuisines.remove(cuisine);
-                                              }
-                                            }),
+                                  MyPageSectionTitle(tr.surveyHealthSection),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    tr.surveyGoalsHelp,
+                                    style: supportingStyle,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Wrap(
+                                    spacing: 7,
+                                    runSpacing: 3,
+                                    children: [
+                                      for (final goal in DietaryGoal.values)
+                                        FilterChip(
+                                          label: Text(trValue(goal.label)),
+                                          selected: _goals.contains(goal),
+                                          onSelected: _saving
+                                              ? null
+                                              : (selected) => setState(() {
+                                                  if (selected) {
+                                                    _goals.add(goal);
+                                                  } else {
+                                                    _goals.remove(goal);
+                                                  }
+                                                }),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 14),
+                                  TextFormField(
+                                    controller: _allergens,
+                                    enabled: !_saving,
+                                    maxLength: 100,
+                                    decoration: InputDecoration(
+                                      labelText: tr.surveyAllergens,
+                                      hintText: tr.surveyAllergensHint,
+                                      helperText: tr.surveyListHelper,
+                                      helperMaxLines: 2,
                                     ),
+                                  ),
+                                  const SizedBox(height: 11),
+                                  TextFormField(
+                                    controller: _foodsToAvoid,
+                                    enabled: !_saving,
+                                    maxLength: 100,
+                                    decoration: InputDecoration(
+                                      labelText: tr.surveyAvoid,
+                                      hintText: tr.surveyAvoidHint,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 11),
+                                  TextFormField(
+                                    controller: _healthNote,
+                                    enabled: !_saving,
+                                    minLines: 2,
+                                    maxLines: 3,
+                                    maxLength: 140,
+                                    decoration: InputDecoration(
+                                      labelText: tr.surveyHealthNote,
+                                      hintText: tr.surveyHealthNoteHint,
+                                      helperText: tr.surveyHealthNoteHelper,
+                                      helperMaxLines: 2,
+                                    ),
+                                  ),
                                 ],
                               ),
-                              const SizedBox(height: 14),
-                              TextFormField(
-                                controller: _favoriteDishes,
-                                enabled: !_saving,
-                                maxLength: 140,
-                                decoration: InputDecoration(
-                                  labelText: tr.surveyFavorites,
-                                  hintText: tr.surveyFavoritesHint,
-                                  helperText: tr.surveyFavoritesHelper,
-                                  helperMaxLines: 2,
-                                ),
+                            ),
+                            const SizedBox(height: 14),
+                            MyPagePanel(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  MyPageSectionTitle(tr.surveyBasics),
+                                  const SizedBox(height: 14),
+                                  TextFormField(
+                                    key: _ageFieldKey,
+                                    controller: _age,
+                                    enabled: !_saving,
+                                    keyboardType: TextInputType.number,
+                                    textInputAction: TextInputAction.done,
+                                    autovalidateMode:
+                                        AutovalidateMode.onUserInteraction,
+                                    decoration: InputDecoration(
+                                      labelText: tr.surveyAge,
+                                      hintText: tr.surveyAgeHint,
+                                      suffixText: tr.surveyAgeSuffix,
+                                    ),
+                                    validator: _validateAge,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Text(tr.surveyGender, style: supportingStyle),
+                                  const SizedBox(height: 4),
+                                  Wrap(
+                                    spacing: 7,
+                                    children: [
+                                      for (final gender in SurveyGender.values)
+                                        ChoiceChip(
+                                          label: Text(trValue(gender.label)),
+                                          selected: _gender == gender,
+                                          onSelected: _saving
+                                              ? null
+                                              : (selected) => setState(
+                                                  () => _gender = selected
+                                                      ? gender
+                                                      : null,
+                                                ),
+                                        ),
+                                    ],
+                                  ),
+                                  // 집에서 해 먹는 끼니 (2026-12-02, 일주일 식단에서 끼니 수 계산)
+                                  const SizedBox(height: 14),
+                                  Text(
+                                    tr.surveyHomeMeals,
+                                    style: supportingStyle,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Wrap(
+                                    spacing: 7,
+                                    children: [
+                                      for (final meal in HomeMeal.values)
+                                        FilterChip(
+                                          label: Text(trValue(meal.label)),
+                                          selected: _homeMeals.contains(meal),
+                                          onSelected: _saving
+                                              ? null
+                                              : (selected) => setState(() {
+                                                  if (selected) {
+                                                    _homeMeals.add(meal);
+                                                  } else {
+                                                    _homeMeals.remove(meal);
+                                                  }
+                                                }),
+                                        ),
+                                    ],
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 11),
-                              _ScoreField(
-                                key: const ValueKey('food-adventurousness'),
-                                label: tr.surveyAdventure,
-                                description: tr.surveyAdventureDesc,
-                                value: _foodAdventurousness,
-                                onChanged: _saving
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 24),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            MyPagePanel(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  MyPageSectionTitle(tr.surveyBudgetSection),
+                                  const SizedBox(height: 14),
+                                  TextFormField(
+                                    key: _budgetFieldKey,
+                                    controller: _budget,
+                                    enabled: !_saving,
+                                    keyboardType: TextInputType.number,
+                                    autovalidateMode:
+                                        AutovalidateMode.onUserInteraction,
+                                    decoration: InputDecoration(
+                                      labelText: tr.surveyBudget,
+                                      hintText: tr.surveyBudgetHint,
+                                      suffixText: tr.surveyBudgetSuffix,
+                                      helperText: tr.surveyBudgetHelper,
+                                      helperMaxLines: 2,
+                                    ),
+                                    validator: _validateBudget,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  _ScoreField(
+                                    key: const ValueKey('cooking-skill'),
+                                    label: tr.surveySkill,
+                                    description: tr.surveySkillDesc,
+                                    value: _cookingSkill,
+                                    onChanged: _saving
+                                        ? null
+                                        : (value) => setState(
+                                            () => _cookingSkill = value,
+                                          ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            MyPagePanel(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  MyPageSectionTitle(tr.surveyCuisines),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    tr.surveyMultiSelect,
+                                    style: supportingStyle,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Wrap(
+                                    spacing: 7,
+                                    runSpacing: 3,
+                                    children: [
+                                      for (final cuisine in Cuisine.values)
+                                        FilterChip(
+                                          label: Text(trValue(cuisine.label)),
+                                          selected: _cuisines.contains(cuisine),
+                                          onSelected: _saving
+                                              ? null
+                                              : (selected) => setState(() {
+                                                  if (selected) {
+                                                    _cuisines.add(cuisine);
+                                                  } else {
+                                                    _cuisines.remove(cuisine);
+                                                  }
+                                                }),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 14),
+                                  TextFormField(
+                                    controller: _favoriteDishes,
+                                    enabled: !_saving,
+                                    maxLength: 140,
+                                    decoration: InputDecoration(
+                                      labelText: tr.surveyFavorites,
+                                      hintText: tr.surveyFavoritesHint,
+                                      helperText: tr.surveyFavoritesHelper,
+                                      helperMaxLines: 2,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 11),
+                                  _ScoreField(
+                                    key: const ValueKey('food-adventurousness'),
+                                    label: tr.surveyAdventure,
+                                    description: tr.surveyAdventureDesc,
+                                    value: _foodAdventurousness,
+                                    onChanged: _saving
+                                        ? null
+                                        : (value) => setState(
+                                            () => _foodAdventurousness = value,
+                                          ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  )
+                else ...[
+                  MyPagePanel(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        MyPageSectionTitle(tr.surveyBasics),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          key: _ageFieldKey,
+                          controller: _age,
+                          enabled: !_saving,
+                          keyboardType: TextInputType.number,
+                          textInputAction: TextInputAction.done,
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
+                          decoration: InputDecoration(
+                            labelText: tr.surveyAge,
+                            hintText: tr.surveyAgeHint,
+                            suffixText: tr.surveyAgeSuffix,
+                          ),
+                          validator: _validateAge,
+                        ),
+                        const SizedBox(height: 14),
+                        Text(tr.surveyGender, style: supportingStyle),
+                        const SizedBox(height: 4),
+                        Wrap(
+                          spacing: 7,
+                          children: [
+                            for (final gender in SurveyGender.values)
+                              ChoiceChip(
+                                label: Text(trValue(gender.label)),
+                                selected: _gender == gender,
+                                onSelected: _saving
                                     ? null
-                                    : (value) => setState(
-                                        () => _foodAdventurousness = value,
+                                    : (selected) => setState(
+                                        () =>
+                                            _gender = selected ? gender : null,
                                       ),
                               ),
-                            ],
+                          ],
+                        ),
+                        // 집에서 해 먹는 끼니 (2026-12-02, 일주일 식단에서 끼니 수 계산)
+                        const SizedBox(height: 14),
+                        Text(tr.surveyHomeMeals, style: supportingStyle),
+                        const SizedBox(height: 4),
+                        Wrap(
+                          spacing: 7,
+                          children: [
+                            for (final meal in HomeMeal.values)
+                              FilterChip(
+                                label: Text(trValue(meal.label)),
+                                selected: _homeMeals.contains(meal),
+                                onSelected: _saving
+                                    ? null
+                                    : (selected) => setState(() {
+                                        if (selected) {
+                                          _homeMeals.add(meal);
+                                        } else {
+                                          _homeMeals.remove(meal);
+                                        }
+                                      }),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  MyPagePanel(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        MyPageSectionTitle(tr.surveyCuisines),
+                        const SizedBox(height: 4),
+                        Text(tr.surveyMultiSelect, style: supportingStyle),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 7,
+                          runSpacing: 3,
+                          children: [
+                            for (final cuisine in Cuisine.values)
+                              FilterChip(
+                                label: Text(trValue(cuisine.label)),
+                                selected: _cuisines.contains(cuisine),
+                                onSelected: _saving
+                                    ? null
+                                    : (selected) => setState(() {
+                                        if (selected) {
+                                          _cuisines.add(cuisine);
+                                        } else {
+                                          _cuisines.remove(cuisine);
+                                        }
+                                      }),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          controller: _favoriteDishes,
+                          enabled: !_saving,
+                          maxLength: 140,
+                          decoration: InputDecoration(
+                            labelText: tr.surveyFavorites,
+                            hintText: tr.surveyFavoritesHint,
+                            helperText: tr.surveyFavoritesHelper,
+                            helperMaxLines: 2,
+                          ),
+                        ),
+                        const SizedBox(height: 11),
+                        _ScoreField(
+                          key: const ValueKey('food-adventurousness'),
+                          label: tr.surveyAdventure,
+                          description: tr.surveyAdventureDesc,
+                          value: _foodAdventurousness,
+                          onChanged: _saving
+                              ? null
+                              : (value) => setState(
+                                  () => _foodAdventurousness = value,
+                                ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  MyPagePanel(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        MyPageSectionTitle(tr.surveyBudgetSection),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          key: _budgetFieldKey,
+                          controller: _budget,
+                          enabled: !_saving,
+                          keyboardType: TextInputType.number,
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
+                          decoration: InputDecoration(
+                            labelText: tr.surveyBudget,
+                            hintText: tr.surveyBudgetHint,
+                            suffixText: tr.surveyBudgetSuffix,
+                            helperText: tr.surveyBudgetHelper,
+                            helperMaxLines: 2,
+                          ),
+                          validator: _validateBudget,
+                        ),
+                        const SizedBox(height: 14),
+                        _ScoreField(
+                          key: const ValueKey('cooking-skill'),
+                          label: tr.surveySkill,
+                          description: tr.surveySkillDesc,
+                          value: _cookingSkill,
+                          onChanged: _saving
+                              ? null
+                              : (value) =>
+                                    setState(() => _cookingSkill = value),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  MyPagePanel(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        MyPageSectionTitle(tr.surveyHealthSection),
+                        const SizedBox(height: 4),
+                        Text(tr.surveyGoalsHelp, style: supportingStyle),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 7,
+                          runSpacing: 3,
+                          children: [
+                            for (final goal in DietaryGoal.values)
+                              FilterChip(
+                                label: Text(trValue(goal.label)),
+                                selected: _goals.contains(goal),
+                                onSelected: _saving
+                                    ? null
+                                    : (selected) => setState(() {
+                                        if (selected) {
+                                          _goals.add(goal);
+                                        } else {
+                                          _goals.remove(goal);
+                                        }
+                                      }),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          controller: _allergens,
+                          enabled: !_saving,
+                          maxLength: 100,
+                          decoration: InputDecoration(
+                            labelText: tr.surveyAllergens,
+                            hintText: tr.surveyAllergensHint,
+                            helperText: tr.surveyListHelper,
+                            helperMaxLines: 2,
+                          ),
+                        ),
+                        const SizedBox(height: 11),
+                        TextFormField(
+                          controller: _foodsToAvoid,
+                          enabled: !_saving,
+                          maxLength: 100,
+                          decoration: InputDecoration(
+                            labelText: tr.surveyAvoid,
+                            hintText: tr.surveyAvoidHint,
+                          ),
+                        ),
+                        const SizedBox(height: 11),
+                        TextFormField(
+                          controller: _healthNote,
+                          enabled: !_saving,
+                          minLines: 2,
+                          maxLines: 3,
+                          maxLength: 140,
+                          decoration: InputDecoration(
+                            labelText: tr.surveyHealthNote,
+                            hintText: tr.surveyHealthNoteHint,
+                            helperText: tr.surveyHealthNoteHelper,
+                            helperMaxLines: 2,
                           ),
                         ),
                       ],
                     ),
                   ),
                 ],
-              )
-            else ...[
-              MyPagePanel(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    MyPageSectionTitle(tr.surveyBasics),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      key: _ageFieldKey,
-                      controller: _age,
-                      enabled: !_saving,
-                      keyboardType: TextInputType.number,
-                      textInputAction: TextInputAction.done,
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
-                      decoration: InputDecoration(
-                        labelText: tr.surveyAge,
-                        hintText: tr.surveyAgeHint,
-                        suffixText: tr.surveyAgeSuffix,
-                      ),
-                      validator: _validateAge,
+                if (widget.initial != null) ...[
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: _saving ? null : _clear,
+                      icon: const Icon(Icons.delete_outline_rounded),
+                      label: Text(tr.surveyClear),
                     ),
-                    const SizedBox(height: 14),
-                    Text(tr.surveyGender, style: supportingStyle),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 7,
-                      children: [
-                        for (final gender in SurveyGender.values)
-                          ChoiceChip(
-                            label: Text(trValue(gender.label)),
-                            selected: _gender == gender,
-                            onSelected: _saving
-                                ? null
-                                : (selected) => setState(
-                                    () => _gender = selected ? gender : null,
-                                  ),
-                          ),
-                      ],
-                    ),
-                    // 집에서 해 먹는 끼니 (2026-12-02, 일주일 식단에서 끼니 수 계산)
-                    const SizedBox(height: 14),
-                    Text(tr.surveyHomeMeals, style: supportingStyle),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 7,
-                      children: [
-                        for (final meal in HomeMeal.values)
-                          FilterChip(
-                            label: Text(trValue(meal.label)),
-                            selected: _homeMeals.contains(meal),
-                            onSelected: _saving
-                                ? null
-                                : (selected) => setState(() {
-                                    if (selected) {
-                                      _homeMeals.add(meal);
-                                    } else {
-                                      _homeMeals.remove(meal);
-                                    }
-                                  }),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-              MyPagePanel(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    MyPageSectionTitle(tr.surveyCuisines),
-                    const SizedBox(height: 4),
-                    Text(tr.surveyMultiSelect, style: supportingStyle),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 7,
-                      runSpacing: 3,
-                      children: [
-                        for (final cuisine in Cuisine.values)
-                          FilterChip(
-                            label: Text(trValue(cuisine.label)),
-                            selected: _cuisines.contains(cuisine),
-                            onSelected: _saving
-                                ? null
-                                : (selected) => setState(() {
-                                    if (selected) {
-                                      _cuisines.add(cuisine);
-                                    } else {
-                                      _cuisines.remove(cuisine);
-                                    }
-                                  }),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _favoriteDishes,
-                      enabled: !_saving,
-                      maxLength: 140,
-                      decoration: InputDecoration(
-                        labelText: tr.surveyFavorites,
-                        hintText: tr.surveyFavoritesHint,
-                        helperText: tr.surveyFavoritesHelper,
-                        helperMaxLines: 2,
-                      ),
-                    ),
-                    const SizedBox(height: 11),
-                    _ScoreField(
-                      key: const ValueKey('food-adventurousness'),
-                      label: tr.surveyAdventure,
-                      description: tr.surveyAdventureDesc,
-                      value: _foodAdventurousness,
-                      onChanged: _saving
-                          ? null
-                          : (value) =>
-                                setState(() => _foodAdventurousness = value),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-              MyPagePanel(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    MyPageSectionTitle(tr.surveyBudgetSection),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      key: _budgetFieldKey,
-                      controller: _budget,
-                      enabled: !_saving,
-                      keyboardType: TextInputType.number,
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
-                      decoration: InputDecoration(
-                        labelText: tr.surveyBudget,
-                        hintText: tr.surveyBudgetHint,
-                        suffixText: tr.surveyBudgetSuffix,
-                        helperText: tr.surveyBudgetHelper,
-                        helperMaxLines: 2,
-                      ),
-                      validator: _validateBudget,
-                    ),
-                    const SizedBox(height: 14),
-                    _ScoreField(
-                      key: const ValueKey('cooking-skill'),
-                      label: tr.surveySkill,
-                      description: tr.surveySkillDesc,
-                      value: _cookingSkill,
-                      onChanged: _saving
-                          ? null
-                          : (value) => setState(() => _cookingSkill = value),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-              MyPagePanel(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    MyPageSectionTitle(tr.surveyHealthSection),
-                    const SizedBox(height: 4),
-                    Text(tr.surveyGoalsHelp, style: supportingStyle),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 7,
-                      runSpacing: 3,
-                      children: [
-                        for (final goal in DietaryGoal.values)
-                          FilterChip(
-                            label: Text(trValue(goal.label)),
-                            selected: _goals.contains(goal),
-                            onSelected: _saving
-                                ? null
-                                : (selected) => setState(() {
-                                    if (selected) {
-                                      _goals.add(goal);
-                                    } else {
-                                      _goals.remove(goal);
-                                    }
-                                  }),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _allergens,
-                      enabled: !_saving,
-                      maxLength: 100,
-                      decoration: InputDecoration(
-                        labelText: tr.surveyAllergens,
-                        hintText: tr.surveyAllergensHint,
-                        helperText: tr.surveyListHelper,
-                        helperMaxLines: 2,
-                      ),
-                    ),
-                    const SizedBox(height: 11),
-                    TextFormField(
-                      controller: _foodsToAvoid,
-                      enabled: !_saving,
-                      maxLength: 100,
-                      decoration: InputDecoration(
-                        labelText: tr.surveyAvoid,
-                        hintText: tr.surveyAvoidHint,
-                      ),
-                    ),
-                    const SizedBox(height: 11),
-                    TextFormField(
-                      controller: _healthNote,
-                      enabled: !_saving,
-                      minLines: 2,
-                      maxLines: 3,
-                      maxLength: 140,
-                      decoration: InputDecoration(
-                        labelText: tr.surveyHealthNote,
-                        hintText: tr.surveyHealthNoteHint,
-                        helperText: tr.surveyHealthNoteHelper,
-                        helperMaxLines: 2,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-            if (widget.initial != null) ...[
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: _saving ? null : _clear,
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  label: Text(tr.surveyClear),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

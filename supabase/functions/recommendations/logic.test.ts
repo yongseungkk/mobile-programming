@@ -68,6 +68,16 @@ test('prompts no longer mention expiry dates', () => {
   }
 });
 
+test('prompts require exact measurable amounts, not vague words like 조금 (2026-12-08, 경환 문장)', () => {
+  // 초보자는 "조금·약간·적당량"을 얼마나 넣을지 모른다 → 숫자+단위(1/2작은술, 물 300ml)로
+  for (const prompt of [SYSTEM_PROMPT, MEAL_PLAN_PROMPT]) {
+    assert.ok(prompt.includes('Never use vague quantities'));
+    for (const word of ['조금', '약간', '적당량', 'to taste']) assert.ok(prompt.includes(word), word);
+    assert.ok(prompt.includes('tablespoons (15 mL)') && prompt.includes('paper cups (180 mL)'));
+  }
+  assert.ok(SYSTEM_PROMPT.includes('Use the same quantities consistently in the ingredients list and cooking steps'));
+});
+
 test('invalid request fields are rejected', () => {
   const cases: Array<(d: any) => void> = [
     (d) => { d.today = '2026-02-30'; },
@@ -162,9 +172,14 @@ test('malformed recipes are rejected', () => {
 });
 
 test('model config defaults and limits', () => {
+  // 2026-12-08: 교수님 키(하루 한도 있음)로 유료판을 먼저 쓰고, 한도에 걸리면 무료판으로 넘어간다.
   assert.deepEqual(modelConfig({}), {
-    model: 'nvidia/nemotron-3.5-super-vl:free', jsonMode: 'schema', reasoningOff: true, maxTokens: 8000,
+    model: 'nvidia/nemotron-3.5-super-vl', fallbackModel: 'nvidia/nemotron-3.5-super-vl:free',
+    jsonMode: 'schema', reasoningOff: true, maxTokens: 8000,
   });
+  assert.equal(modelConfig({ OPENROUTER_FALLBACK_MODEL: 'x/y:free' }).fallbackModel, 'x/y:free');
+  // 처음부터 무료판이면 넘어갈 곳이 없다.
+  assert.equal(modelConfig({ OPENROUTER_MODEL: 'nvidia/nemotron-3.5-super-vl:free' }).fallbackModel, null);
   assert.equal(modelConfig({ OPENROUTER_MAX_TOKENS: '99999' }).maxTokens, 16000);
   assert.equal(modelConfig({ OPENROUTER_MAX_TOKENS: '10' }).maxTokens, 1000);
   assert.equal(modelConfig({ OPENROUTER_MAX_TOKENS: 'x' }).maxTokens, 8000);
@@ -177,7 +192,7 @@ test('payload matches the python server shape', () => {
   d.language = 'en';
   const req = validateRequest(d);
   const p: any = buildPayload(req, modelConfig({}));
-  assert.equal(p.model, 'nvidia/nemotron-3.5-super-vl:free');
+  assert.equal(p.model, 'nvidia/nemotron-3.5-super-vl');
   assert.equal(p.temperature, 0.7);
   assert.equal(p.max_tokens, 8000);
   assert.deepEqual(p.reasoning, { enabled: false });
