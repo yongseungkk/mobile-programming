@@ -339,32 +339,44 @@ class _PostEditorPageState extends State<PostEditorPage> {
                     NoticeBox(_error!, error: true),
                   ],
                   const SizedBox(height: 28),
-                  Row(
-                    children: [
-                      const Spacer(),
-                      SizedBox(
-                        width: wide ? 180 : 120,
-                        child: OutlinedButton(
-                          onPressed: _busy ? null : _close,
-                          child: Text(tr.commonCancel),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      SizedBox(
-                        width: wide ? 180 : 160,
-                        child: FilledButton(
-                          key: const Key('save-post'),
-                          onPressed: _busy ? null : _save,
-                          child: Text(
-                            _busy
-                                ? tr.editorSaving
-                                : widget.post == null
-                                ? tr.editorPublish
-                                : tr.editorSaveEdit,
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final cancelWidth = wide ? 180.0 : 120.0;
+                      final saveWidth = wide ? 180.0 : 160.0;
+
+                      final compact = constraints.maxWidth <
+                          cancelWidth + saveWidth + 16;
+
+                      final buttonWidth = (constraints.maxWidth - 8) / 2;
+
+                      return Row(
+                        children: [
+                          const Spacer(),
+                          SizedBox(
+                            width: compact ? buttonWidth : cancelWidth,
+                            child: OutlinedButton(
+                              onPressed: _busy ? null : _close,
+                              child: Text(tr.commonCancel),
+                            ),
                           ),
-                        ),
-                      ),
-                    ],
+                          SizedBox(width: compact ? 8 : 16),
+                          SizedBox(
+                            width: compact ? buttonWidth : saveWidth,
+                            child: FilledButton(
+                              key: const Key('save-post'),
+                              onPressed: _busy ? null : _save,
+                              child: Text(
+                                _busy
+                                    ? tr.editorSaving
+                                    : widget.post == null
+                                    ? tr.editorPublish
+                                    : tr.editorSaveEdit,
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),

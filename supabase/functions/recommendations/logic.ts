@@ -335,6 +335,13 @@ Vary dish types across the week (soup or stew, stir-fry, braise, rice bowl, nood
 use the same dish type at most twice. Prefer fridge ingredients; any other ingredient should be common
 and easy to buy (onion, green onion, garlic, sauces). Do not include cooking steps.
 For each dish list every ingredient it needs with a realistic quantity for the given servings.
+Every ingredient quantity must contain a realistic numeric amount and a measurable unit.
+Never use vague quantities such as "a little", "some", "a pinch", "as needed", "to taste", "조금", "약간", "적당량", or "한 꼬집" without a measurable numeric amount.
+Prefer tablespoons (15 mL), teaspoons (5 mL), paper cups (180 mL), whole pieces or fractions of pieces.
+For spoon measurements, include the equivalent volume in mL.
+Use g, kg, mL or L when more appropriate.
+Scale quantities to the requested servings and use consistent units for the same ingredient across dishes.
+Keep quantity values concise and write them in the requested response language.
 pantryId must exactly match a supplied fridge ingredient id, with its name copied exactly; use null for
 everything else, including the mains (they are not bought yet) and condiments.
 Prefer the supplied cuisine, skill and favorite dish preferences. homeMeals, when present, lists the meals
@@ -364,6 +371,17 @@ Each recipe must use at least one supplied ingredient. pantryId must exactly mat
 for a matched id copy the original ingredient name exactly. Use null for every missing ingredient,
 including condiments, oil, water. Never claim a missing ingredient is owned. Consider supplied quantities:
 if amount is insufficient, explain the extra amount needed in tips. Include every ingredient used in steps.
+Ingredient quantities must be specific and measurable for complete beginners.
+For every ingredient, including water, oil, salt, sauces and seasonings, provide a realistic numeric amount and an appropriate unit in the quantity field.
+Never use vague quantities such as "a little", "some", "a pinch", "as needed", "to taste", "조금", "약간", "적당량", or "한 꼬집" without a measurable numeric amount.
+Prefer everyday household measurements: tablespoons (15 mL), teaspoons (5 mL), paper cups (180 mL), whole pieces, or fractions of pieces.
+For spoon measurements, use level spoonfuls and include the equivalent volume in mL.
+Use g, kg, mL or L when household measurements are unsuitable.
+Scale all quantities to the requested number of servings.
+If an amount may vary, provide a concrete starting amount or a narrow numeric range.
+Use the same quantities consistently in the ingredients list and cooking steps.
+Keep quantity values concise and write them in the requested response language.
+Ensure quantities are consistent with packShare when applicable.
 Give clear beginner steps, safe handling and thorough cooking guidance. No medical claims or allergy guarantees.
 If no feasible recipe satisfies all constraints return {"recipes":[]}.
 The reason should briefly explain actual pantry/preference fit. Do not include markdown fences.

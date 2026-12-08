@@ -430,40 +430,50 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     NoticeBox(_error!, error: true),
                   ],
                   const SizedBox(height: 40),
-                  Row(
-                    children: [
-                      SizedBox(
-                        width: 170,
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.of(context).maybePop(),
-                          child: Text(
-                            MaterialLocalizations.of(context).backButtonTooltip,
-                          ),
-                        ),
-                      ),
-                      const Spacer(),
-                      if (mine) ...[
-                        SizedBox(
-                          width: 170,
-                          child: OutlinedButton(
-                            key: const Key('edit-post'),
-                            onPressed: _busy ? null : () => _edit(post),
-                            child: Text(tr.commonEdit),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        SizedBox(
-                          width: 188,
-                          child: OutlinedButton(
-                            key: const Key('delete-post'),
-                            onPressed: _busy ? null : _delete,
-                            child: Text(
-                              _busy ? tr.commonDeleting : tr.commonDelete,
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final compact = constraints.maxWidth < 560;
+                      final buttonWidth = (constraints.maxWidth - 16) / 3;
+
+                      return Row(
+                        children: [
+                          SizedBox(
+                            width: compact && mine ? buttonWidth : 170,
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.of(context).maybePop(),
+                              child: Text(
+                                MaterialLocalizations.of(context).backButtonTooltip,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ],
+                          if (compact && mine)
+                            const SizedBox(width: 8)
+                          else
+                            const Spacer(),
+                          if (mine) ...[
+                            SizedBox(
+                              width: compact ? buttonWidth : 170,
+                              child: OutlinedButton(
+                                key: const Key('edit-post'),
+                                onPressed: _busy ? null : () => _edit(post),
+                                child: Text(tr.commonEdit),
+                              ),
+                            ),
+                            SizedBox(width: compact ? 8 : 16),
+                            SizedBox(
+                              width: compact ? buttonWidth : 188,
+                              child: OutlinedButton(
+                                key: const Key('delete-post'),
+                                onPressed: _busy ? null : _delete,
+                                child: Text(
+                                  _busy ? tr.commonDeleting : tr.commonDelete,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),
